@@ -732,19 +732,11 @@ async function dashBuyItem(itemKey, name, price, requiredLevel = 0) {
             toast(data.message || `Куплено: ${name}! Списано в БД: ${formatNumber(price)}`);
             return;
         } else {
-            if (String(itemKey).startsWith('acc_')) {
-                toast(`Аксессуар «${name}» покупается прямо в игре: ESC → Голосования → Магазин`);
-            } else {
-                toast(data.error || 'Ошибка при покупке');
-            }
+            toast(data.error || 'Ошибка при покупке');
             return;
         }
     } catch (e) {
-        if (String(itemKey).startsWith('acc_')) {
-            toast(`Аксессуар «${name}» покупается прямо в игре: ESC → Голосования → Магазин`);
-        } else {
-            toast('Ошибка связи с сервером БД. Попробуйте снова.');
-        }
+        toast('Ошибка связи с сервером БД. Попробуйте снова.');
     }
 }
 
