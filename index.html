@@ -49,7 +49,7 @@
     </script>
 
     <link rel="icon" type="image/png" href="img/logo.png?v=5.0">
-    <link rel="stylesheet" href="css/style.css?v=5.1">
+    <link rel="stylesheet" href="css/style.css?v=5.2">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 </head>
 <body>
@@ -311,8 +311,8 @@
                 </div>
                 <div class="update-card">
                     <div class="update-icon"><i class="fas fa-paw"></i></div>
-                    <h3>Питомец Pixel</h3>
-                    <p>Пиксельная змейка за персонажем и 5 мини-игр в AFK или фризе: Pong, Breakout, Tetris, Space Invaders и Змейка.</p>
+                    <h3>Питомец «Пиксель»</h3>
+                    <p>Пиксельная змейка за персонажем и 5 мини-игр в AFK или фризе: Pong, Breakout, Tetris, Invaders и Змейка.</p>
                 </div>
                 <div class="update-card">
                     <div class="update-icon"><i class="fas fa-fish"></i></div>
@@ -322,25 +322,38 @@
                 <div class="update-card">
                     <div class="update-icon"><i class="fas fa-crown"></i></div>
                     <h3>Инвентарь &amp; VIP+</h3>
-                    <p>Новый 1-клик инвентарь в голосовании, Dick Gun в оружиях, Wall Jump на Тренировка_Gores и бонусы VIP / VIP+.</p>
+                    <p>Новый 1-клик инвентарь в голосовании, Дик-ган в оружиях, Прыжок от стен на Тренировка_Gores и бонусы VIP / VIP+.</p>
                 </div>
             </div>
 
-            <div class="catalog-toolbar">
-                <div class="catalog-search-row">
-                    <div class="catalog-search-wrap">
-                        <i class="fas fa-magnifying-glass"></i>
-                        <input type="text" id="catalogSearch" class="catalog-search-input" placeholder="Поиск аксессуара по названию или описанию (например: Pixel, Удочка, FPV, ЗИМА)...">
+            <button type="button" class="catalog-collapse-btn" id="catalogToggleBtn" aria-expanded="false" aria-controls="catalogCollapsible">
+                <span class="catalog-collapse-left">
+                    <i class="fas fa-store"></i>
+                    <span id="catalogToggleLabel">Показать список товаров</span>
+                </span>
+                <span class="catalog-collapse-right">
+                    <span class="catalog-count-pill" id="catalogToggleCount">88 предметов</span>
+                    <i class="fas fa-chevron-down catalog-collapse-arrow"></i>
+                </span>
+            </button>
+
+            <div class="catalog-collapsible" id="catalogCollapsible" hidden>
+                <div class="catalog-toolbar">
+                    <div class="catalog-search-row">
+                        <div class="catalog-search-wrap">
+                            <i class="fas fa-magnifying-glass"></i>
+                            <input type="text" id="catalogSearch" class="catalog-search-input" placeholder="Поиск товара (например: Пиксель, Удочка, FPV, ЗИМА)...">
+                        </div>
+                        <span class="catalog-count-pill" id="catalogCount">88 предметов</span>
                     </div>
-                    <span class="catalog-count-pill" id="catalogCount">88 предметов</span>
+                    <div class="catalog-tabs" id="catalogTabs">
+                        <!-- Rendered dynamically from js/catalog.js -->
+                    </div>
                 </div>
-                <div class="catalog-tabs" id="catalogTabs">
+
+                <div class="catalog-grid" id="catalogGrid">
                     <!-- Rendered dynamically from js/catalog.js -->
                 </div>
-            </div>
-
-            <div class="catalog-grid" id="catalogGrid">
-                <!-- Rendered dynamically from js/catalog.js -->
             </div>
 
             <div class="catalog-footer-note">
@@ -637,8 +650,8 @@
         <i class="fas fa-check-circle"></i> IP адрес скопирован в буфер!
     </div>
 
-    <script src="js/catalog.js?v=5.0"></script>
-    <script src="js/cyber-select.js?v=5.0"></script>
-    <script src="js/main.js?v=5.0"></script>
+    <script src="js/catalog.js?v=5.2"></script>
+    <script src="js/cyber-select.js?v=5.2"></script>
+    <script src="js/main.js?v=5.2"></script>
 </body>
 </html>

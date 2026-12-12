@@ -175,3 +175,11 @@ textarea{resize:vertical}
 .cosmetic-price{font-weight:600;display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
 .cosmetic-cat-label{font-size:10.5px;color:var(--mut);text-align:right}
 .catalog-footer-note{margin-top:14px;padding:13px 16px;border:1px solid var(--line);border-radius:var(--r);background:var(--card);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--mut)}
+.catalog-collapse-btn{width:100%;font:inherit;font-size:12.5px;font-weight:600;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:13px 16px;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;transition:border-color .15s,background .15s}
+.catalog-collapse-btn:hover{border-color:var(--fg);background:var(--hover)}
+.catalog-collapse-left,.catalog-collapse-right{display:inline-flex;align-items:center;gap:9px}
+.catalog-collapse-left i{color:var(--mut)}
+.catalog-collapse-arrow{color:var(--mut);font-size:11px;transition:transform .2s}
+.catalog-collapse-btn[aria-expanded="true"] .catalog-collapse-arrow{transform:rotate(180deg);color:var(--fg)}
+.catalog-collapsible{margin-top:14px}
+.catalog-collapsible[hidden]{display:none}

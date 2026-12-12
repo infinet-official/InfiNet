@@ -597,7 +597,7 @@ function buildShopCard(item) {
     const card = document.createElement('div');
     card.className = 'dash-shop-card' + (isOwned ? ' owned' : '');
     card.dataset.scat = scat;
-    card.dataset.search = `${itemName} ${itemDesc} ${item.badge || ''} ${scat}`.toLowerCase();
+    card.dataset.search = `${itemName} ${item.name_en || ''} ${itemDesc} ${item.badge || ''} ${scat}`.toLowerCase();
 
     card.innerHTML = `
         <div class="dash-shop-card-icon"><i class="fas ${icon}"></i></div>

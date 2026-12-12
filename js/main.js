@@ -990,11 +990,27 @@ function initCosmeticsShowcase() {
     const gridEl = document.getElementById('catalogGrid');
     const searchEl = document.getElementById('catalogSearch');
     const countEl = document.getElementById('catalogCount');
+    const toggleBtn = document.getElementById('catalogToggleBtn');
+    const toggleLabel = document.getElementById('catalogToggleLabel');
+    const toggleCount = document.getElementById('catalogToggleCount');
+    const collapsibleEl = document.getElementById('catalogCollapsible');
     if (!tabsEl || !gridEl) return;
 
     const categories = Array.isArray(window.INFINET_CATEGORIES) ? window.INFINET_CATEGORIES : [];
     const catMap = window.INFINET_CAT_MAP || {};
     const catalog = Array.isArray(window.INFINET_CATALOG) ? window.INFINET_CATALOG : [];
+
+    if (toggleCount) toggleCount.textContent = pluralItems(catalog.length);
+    if (toggleBtn && collapsibleEl) {
+        toggleBtn.addEventListener('click', () => {
+            const willOpen = collapsibleEl.hidden;
+            collapsibleEl.hidden = !willOpen;
+            toggleBtn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+            if (toggleLabel) {
+                toggleLabel.textContent = willOpen ? 'Свернуть список товаров' : 'Показать список товаров';
+            }
+        });
+    }
 
     let activeCat = 'all';
     let query = '';
@@ -1030,6 +1046,7 @@ function initCosmeticsShowcase() {
             if (!q) return true;
             const catLabel = (catMap[item.category]?.label || '').toLowerCase();
             return (item.name || '').toLowerCase().includes(q)
+                || (item.name_en || '').toLowerCase().includes(q)
                 || (item.description || '').toLowerCase().includes(q)
                 || (item.badge || '').toLowerCase().includes(q)
                 || catLabel.includes(q);
