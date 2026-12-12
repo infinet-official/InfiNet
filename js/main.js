@@ -6,6 +6,7 @@
 document.addEventListener('DOMContentLoaded', () => {
     initParticles();
     initNavbar();
+    initCosmeticsShowcase();
     initScrollAnimations();
     fetchServerStatus();
     fetchTeam();
@@ -99,7 +100,7 @@ function initNavbar() {
 /* --- Scroll Animations --- */
 function initScrollAnimations() {
     const elements = document.querySelectorAll(
-        '.server-card, .rule-row, .rules-category-title, .team-card, .contact-card'
+        '.server-card, .update-card, .rule-row, .rules-category-title, .team-card, .contact-card'
     );
 
     elements.forEach(el => el.classList.add('fade-in'));
@@ -965,6 +966,131 @@ function logoutUser() {
     updateNavUser();
     updateReportsVisibility();
     showToastMsg('Вы вышли из профиля.');
+}
+
+function openShopFromCatalog() {
+    if (currentUser) {
+        window.location.href = 'dashboard.html#shop';
+    } else {
+        openModal('authModal');
+        showToastMsg('Войдите в аккаунт, чтобы открыть магазин в личном кабинете!');
+    }
+}
+
+function pluralItems(n) {
+    const mod10 = n % 10;
+    const mod100 = n % 100;
+    if (mod10 === 1 && mod100 !== 11) return `${n} предмет`;
+    if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return `${n} предмета`;
+    return `${n} предметов`;
+}
+
+function initCosmeticsShowcase() {
+    const tabsEl = document.getElementById('catalogTabs');
+    const gridEl = document.getElementById('catalogGrid');
+    const searchEl = document.getElementById('catalogSearch');
+    const countEl = document.getElementById('catalogCount');
+    if (!tabsEl || !gridEl) return;
+
+    const categories = Array.isArray(window.INFINET_CATEGORIES) ? window.INFINET_CATEGORIES : [];
+    const catMap = window.INFINET_CAT_MAP || {};
+    const catalog = Array.isArray(window.INFINET_CATALOG) ? window.INFINET_CATALOG : [];
+
+    let activeCat = 'all';
+    let query = '';
+
+    function renderTabs() {
+        tabsEl.innerHTML = categories.map(cat => {
+            const cnt = cat.id === 'all'
+                ? catalog.length
+                : catalog.filter(item => item.category === cat.id).length;
+            return `
+                <button type="button" class="catalog-tab ${cat.id === activeCat ? 'active' : ''}" data-cat="${escapeHtml(cat.id)}">
+                    <i class="fas ${escapeHtml(cat.icon)}"></i>
+                    <span>${escapeHtml(cat.label)}</span>
+                    <span style="opacity:0.72;font-size:11px;">${cnt}</span>
+                </button>
+            `;
+        }).join('');
+
+        tabsEl.querySelectorAll('.catalog-tab').forEach(btn => {
+            btn.addEventListener('click', () => {
+                activeCat = btn.dataset.cat || 'all';
+                tabsEl.querySelectorAll('.catalog-tab').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                renderGrid();
+            });
+        });
+    }
+
+    function renderGrid() {
+        const q = query.trim().toLowerCase();
+        const filtered = catalog.filter(item => {
+            if (activeCat !== 'all' && item.category !== activeCat) return false;
+            if (!q) return true;
+            const catLabel = (catMap[item.category]?.label || '').toLowerCase();
+            return (item.name || '').toLowerCase().includes(q)
+                || (item.description || '').toLowerCase().includes(q)
+                || (item.badge || '').toLowerCase().includes(q)
+                || catLabel.includes(q);
+        });
+
+        if (countEl) countEl.textContent = pluralItems(filtered.length);
+
+        if (filtered.length === 0) {
+            gridEl.innerHTML = `
+                <div class="server-empty-state" style="grid-column: 1/-1;">
+                    <i class="fas fa-snowflake"></i>
+                    <h3>Ничего не найдено</h3>
+                    <p>Попробуй изменить поисковый запрос или выбрать другую категорию.</p>
+                </div>
+            `;
+            return;
+        }
+
+        gridEl.innerHTML = filtered.map(item => {
+            const meta = catMap[item.category] || { label: 'Косметика', icon: 'fa-snowflake' };
+            const isWinter = item.badge === 'ЗИМА';
+            const badgeHtml = item.badge
+                ? `<span class="c-badge ${isWinter ? 'winter' : 'tag'}">${isWinter ? '❄ ' : ''}${escapeHtml(item.badge)}</span>`
+                : '';
+            const lvlHtml = item.required_level > 0
+                ? `<span class="c-badge lvl">Lv ${item.required_level}</span>`
+                : '';
+            const durText = item.duration === 'forever' ? '∞ Навсегда' : '30 дн.';
+            const highlightCls = item.badge ? ' is-highlight' : '';
+
+            return `
+                <article class="cosmetic-card${highlightCls}">
+                    <div class="cosmetic-top">
+                        <div class="cosmetic-icon"><i class="fas ${escapeHtml(meta.icon)}"></i></div>
+                        <div class="cosmetic-badges">
+                            ${badgeHtml}
+                            ${lvlHtml}
+                        </div>
+                    </div>
+                    <div class="cosmetic-name">${escapeHtml(item.name)}</div>
+                    <div class="cosmetic-desc">${escapeHtml(item.description)}</div>
+                    <div class="cosmetic-foot">
+                        <span class="cosmetic-price">
+                            <img src="img/coin.png" class="coin-icon" alt="Money"> ${formatNumber(item.price)}
+                        </span>
+                        <span class="cosmetic-cat-label">${escapeHtml(meta.label)} &bull; ${durText}</span>
+                    </div>
+                </article>
+            `;
+        }).join('');
+    }
+
+    if (searchEl) {
+        searchEl.addEventListener('input', () => {
+            query = searchEl.value || '';
+            renderGrid();
+        });
+    }
+
+    renderTabs();
+    renderGrid();
 }
 
 /* --- Shop System --- */

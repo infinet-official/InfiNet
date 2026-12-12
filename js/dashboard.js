@@ -12,14 +12,22 @@ const API_BASE = (window.location.protocol === 'https:' || window.location.hostn
 /* ---- Category icon map ---- */
 const CAT_ICONS = {
     vip:          'fa-crown',
+    weapons:      'fa-gun',
+    pets:         'fa-paw',
+    fpv:          'fa-jet-fighter-up',
+    avatars:      'fa-robot',
     hats:         'fa-hat-wizard',
-    cosmetics:    'fa-sun',
+    effects:      'fa-wand-magic-sparkles',
+    fishing:      'fa-fish',
+    trails:       'fa-wind',
     death:        'fa-skull',
-    weapons:      'fa-crosshairs',
     spawn:        'fa-bolt',
-    effects:      'fa-magic',
+    afk:          'fa-moon',
+    toys:         'fa-fire',
+    other:        'fa-shield-halved',
+    cosmetics:    'fa-snowflake',
     custom_guns:  'fa-gun',
-    all:          'fa-store'
+    all:          'fa-snowflake'
 };
 
 /* ---- State ---- */
@@ -27,6 +35,8 @@ let currentUser     = null;
 let userToken       = null;
 let shopItemsCache  = [];
 let serverDataCache = [];
+let activeShopCat   = 'all';
+let shopSearchQuery = '';
 
 /* ============================================================
    BOOT
@@ -80,7 +90,14 @@ document.addEventListener('DOMContentLoaded', async () => {
         renderHomeMiniServers();
     }, 10000);
 
-    // Pre-load shop
+    // Pre-load shop & bind search
+    const shopSearch = document.getElementById('dashShopSearch');
+    if (shopSearch) {
+        shopSearch.addEventListener('input', () => {
+            shopSearchQuery = (shopSearch.value || '').trim().toLowerCase();
+            applyShopFilters();
+        });
+    }
     fetchShopItems();
 
     // Reports history
@@ -270,8 +287,8 @@ function populateHome() {
     setText('homeExp',         formatNumber(u.exp ?? 0));
     setText('homeBlockKills',  formatNumber(u.block_kills ?? u.blockKills ?? 0));
 
-    // Real purchased items count from DB inventory
-    const invCount = Array.isArray(u.inventory) ? u.inventory.length : 0;
+    // Real purchased items count from DB inventory + ZeroX AccessoryLedger
+    const invCount = getCombinedInventory(u).length;
     setText('homeItems', invCount);
 
     // VIP status
@@ -453,6 +470,28 @@ async function fetchServerData() {
 }
 
 /* ============================================================
+   COMBINED INVENTORY HELPER (API inventory + AccessoryLedger)
+   ============================================================ */
+function getCombinedInventory(user) {
+    if (!user) return [];
+    const base = Array.isArray(user.inventory) ? user.inventory : [];
+    const ledgerRaw = user.accessory_ledger || user.AccessoryLedger || '';
+    const parsed = typeof window.parseAccessoryLedger === 'function'
+        ? window.parseAccessoryLedger(ledgerRaw)
+        : [];
+
+    const seen = new Set();
+    const out = [];
+    for (const item of [...base, ...parsed]) {
+        const k = String(item.key || item.id || item.title || item.name || '').toLowerCase();
+        if (!k || seen.has(k)) continue;
+        seen.add(k);
+        out.push(item);
+    }
+    return out;
+}
+
+/* ============================================================
    SHOP TAB
    ============================================================ */
 async function fetchShopItems() {
@@ -460,22 +499,30 @@ async function fetchShopItems() {
 
     try {
         const resp = await fetch(`${API_BASE}/shop/items`);
-        const data = await resp.json();
-
-        // Convert either Array or Object to standard array
-        if (Array.isArray(data.items)) {
-            shopItemsCache = data.items;
-        } else if (data.items && typeof data.items === 'object') {
-            shopItemsCache = Object.entries(data.items).map(([k, v]) => ({ key: k, ...v }));
-        } else if (Array.isArray(data)) {
-            shopItemsCache = data;
-        } else {
-            shopItemsCache = getEmbeddedCatalog();
+        if (resp.ok) {
+            const data = await resp.json();
+            let apiItems = [];
+            if (Array.isArray(data.items)) {
+                apiItems = data.items;
+            } else if (data.items && typeof data.items === 'object') {
+                apiItems = Object.entries(data.items).map(([k, v]) => ({ key: k, ...v }));
+            } else if (Array.isArray(data)) {
+                apiItems = data;
+            }
+            // Use API catalog only when it already exposes the new accessory_store items
+            const hasNewCatalog = apiItems.some(x =>
+                Number(x.accessory_id) > 0 || String(x.key || '').startsWith('acc_') || x.category === 'fishing' || x.category === 'fpv'
+            );
+            if (hasNewCatalog && apiItems.length > 0) {
+                shopItemsCache = apiItems;
+                return shopItemsCache;
+            }
         }
     } catch (e) {
-        console.log('Shop API offline, using embedded catalog');
-        shopItemsCache = getEmbeddedCatalog();
+        console.log('Shop API offline, using Winter Update catalog');
     }
+
+    shopItemsCache = getEmbeddedCatalog();
     return shopItemsCache;
 }
 
@@ -498,27 +545,36 @@ function renderShop() {
         // Update money display
         setText('shopMoneyDisp', formatNumber(currentUser.money ?? currentUser.balance ?? 0));
 
-        // Apply current filter
-        const activeTab = document.querySelector('.dash-shop-tab.active');
-        if (activeTab) filterShop(activeTab.dataset.scat, activeTab);
+        // Apply active category & search filter
+        applyShopFilters();
     });
 }
 
 function buildShopCard(item) {
-    const scat = mapCategory(item.category || item.scat || 'all');
-    const icon = CAT_ICONS[scat] || 'fa-box';
-    const price = typeof item.price === 'string' ? parseInt(item.price.replace(/\s/g, '')) : (item.price || 0);
-    const level = item.required_level ?? item.level ?? 0;
+    const scat = mapCategory(item.category || item.scat || 'other');
+    const icon = CAT_ICONS[scat] || 'fa-snowflake';
+    const price = typeof item.price === 'string' ? parseInt(item.price.replace(/\s/g, ''), 10) : (item.price || 0);
+    const level = Number(item.required_level ?? item.level ?? 0);
+    const userLevel = Number(currentUser?.level ?? 0);
     const duration = item.duration || 'forever';
     const itemKey = item.key || item.id || '';
+    const itemName = item.name || itemKey || '—';
+    const itemDesc = item.description || item.desc || '';
 
-    const inv = Array.isArray(currentUser?.inventory) ? currentUser.inventory : [];
+    const inv = getCombinedInventory(currentUser);
     const now = Math.floor(Date.now() / 1000);
     const vipPlusUntil = Number(currentUser?.vip_plus_until || currentUser?.VipPlusUntil || 0);
     const hasVipPlus = vipPlusUntil > now;
-    const isOwned = inv.some(i => (i.id || i.key) === itemKey);
+    const isOwned = inv.some(i =>
+        (i.id || i.key) === itemKey ||
+        (item.accessory_id && Number(i.accessory_id) === Number(item.accessory_id))
+    );
     const isTimed = String(duration).includes('30') || String(duration).includes('дн') || String(duration).includes('day');
     const isForever = duration === 'forever';
+    const levelLocked = !isOwned && level > 0 && userLevel < level;
+
+    const safeKey = escapeHtml(itemKey).replace(/'/g, '&#39;');
+    const safeName = escapeHtml(itemName).replace(/'/g, '&#39;');
 
     let actionBtn = '';
     if (itemKey === 'vip' && hasVipPlus && !isOwned) {
@@ -526,25 +582,34 @@ function buildShopCard(item) {
     } else if (isOwned && isForever) {
         actionBtn = `<button class="btn-dash-buy btn-dash-owned" disabled><i class="fas fa-check"></i> Куплено</button>`;
     } else if (isOwned && isTimed) {
-        actionBtn = `<button class="btn-dash-buy btn-dash-extend" onclick="dashBuyItem('${escapeHtml(itemKey)}', '${escapeHtml(item.name || itemKey)}', ${price})"><i class="fas fa-rotate"></i> Продлить</button>`;
+        actionBtn = `<button class="btn-dash-buy btn-dash-extend" onclick="dashBuyItem('${safeKey}', '${safeName}', ${price}, ${level})"><i class="fas fa-rotate"></i> Продлить</button>`;
+    } else if (levelLocked) {
+        actionBtn = `<button class="btn-dash-buy btn-dash-locked" onclick="dashBuyItem('${safeKey}', '${safeName}', ${price}, ${level})"><i class="fas fa-lock"></i> Нужен Lv ${level}</button>`;
     } else {
-        actionBtn = `<button class="btn-dash-buy" onclick="dashBuyItem('${escapeHtml(itemKey)}', '${escapeHtml(item.name || itemKey)}', ${price})"><i class="fas fa-cart-plus"></i> Купить</button>`;
+        actionBtn = `<button class="btn-dash-buy" onclick="dashBuyItem('${safeKey}', '${safeName}', ${price}, ${level})"><i class="fas fa-cart-plus"></i> Купить</button>`;
     }
+
+    const isWinter = item.badge === 'ЗИМА';
+    const badgeTag = item.badge
+        ? `<span class="c-badge ${isWinter ? 'winter' : 'tag'}">${isWinter ? '❄ ' : ''}${escapeHtml(item.badge)}</span>`
+        : '';
 
     const card = document.createElement('div');
     card.className = 'dash-shop-card' + (isOwned ? ' owned' : '');
     card.dataset.scat = scat;
+    card.dataset.search = `${itemName} ${itemDesc} ${item.badge || ''} ${scat}`.toLowerCase();
 
     card.innerHTML = `
         <div class="dash-shop-card-icon"><i class="fas ${icon}"></i></div>
         <div class="dash-shop-card-body">
             <div class="dash-shop-card-badges">
+                ${badgeTag}
                 ${level > 0 ? `<span class="badge-lvl">Lv ${level}</span>` : ''}
                 <span class="badge-dur">${formatDuration(duration)}</span>
                 ${isOwned ? `<span class="badge-owned">✔ Активен</span>` : ''}
             </div>
-            <div class="dash-shop-card-name">${escapeHtml(item.name || itemKey || '—')}</div>
-            <div class="dash-shop-card-desc">${escapeHtml(item.description || item.desc || '')}</div>
+            <div class="dash-shop-card-name">${escapeHtml(itemName)}</div>
+            <div class="dash-shop-card-desc">${escapeHtml(itemDesc)}</div>
             <div class="dash-shop-card-footer">
                 <span class="dash-shop-card-price"><img src="img/coin.png" class="coin-icon" alt="Money"> ${formatNumber(price)}</span>
                 ${actionBtn}
@@ -556,17 +621,21 @@ function buildShopCard(item) {
 
 function mapCategory(raw) {
     const c = (raw || '').toLowerCase();
-    if (c.includes('vip'))          return 'vip';
-    if (c.includes('hat'))          return 'hats';
-    if (c.includes('death'))        return 'death';
-    if (c.includes('spawn'))        return 'weapons';
-    if (c.includes('weapon'))       return 'weapons';
-    if (c.includes('custom_guns') || c.includes('gun')) return 'effects';
-    if (c.includes('effect') || c.includes('rainbow') || c.includes('ghost')) return 'effects';
-    if (c.includes('cosmet') || c.includes('halo') || c.includes('circle') ||
-        c.includes('lovely') || c.includes('ball') || c.includes('sparkle') ||
-        c.includes('heart_hat') || c.includes('pet') || c.includes('lissajous')) return 'cosmetics';
-    return 'cosmetics';
+    if (c === 'vip' || c.includes('vip'))                 return 'vip';
+    if (c === 'weapons' || c.includes('weapon') || c.includes('gun')) return 'weapons';
+    if (c === 'pets' || c.includes('pet'))                return 'pets';
+    if (c === 'fpv' || c.includes('fpv'))                 return 'fpv';
+    if (c === 'avatars' || c.includes('avatar'))          return 'avatars';
+    if (c === 'hats' || c.includes('hat'))                return 'hats';
+    if (c === 'fishing' || c.includes('fish'))            return 'fishing';
+    if (c === 'trails' || c.includes('trail'))            return 'trails';
+    if (c === 'death' || c.includes('death'))             return 'death';
+    if (c === 'spawn' || c.includes('spawn'))             return 'spawn';
+    if (c === 'afk' || c.includes('afk'))                 return 'afk';
+    if (c === 'toys' || c.includes('toy'))                return 'toys';
+    if (c === 'other' || c.includes('other'))             return 'other';
+    if (c === 'effects' || c.includes('effect') || c.includes('rainbow') || c.includes('ghost')) return 'effects';
+    return 'effects';
 }
 
 function formatDuration(d) {
@@ -576,22 +645,45 @@ function formatDuration(d) {
     return d;
 }
 
+function pluralShopItems(n) {
+    const mod10 = n % 10;
+    const mod100 = n % 100;
+    if (mod10 === 1 && mod100 !== 11) return `${n} предмет`;
+    if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return `${n} предмета`;
+    return `${n} предметов`;
+}
+
+function applyShopFilters() {
+    let visible = 0;
+    document.querySelectorAll('.dash-shop-card').forEach(card => {
+        const catOk = activeShopCat === 'all' || card.dataset.scat === activeShopCat;
+        const qOk = !shopSearchQuery || (card.dataset.search || '').includes(shopSearchQuery);
+        const show = catOk && qOk;
+        card.style.display = show ? 'flex' : 'none';
+        if (show) visible++;
+    });
+    setText('dashShopCount', pluralShopItems(visible));
+}
+
 function filterShop(cat, btn) {
+    activeShopCat = cat || 'all';
     document.querySelectorAll('.dash-shop-tab').forEach(b => b.classList.remove('active'));
     if (btn) btn.classList.add('active');
-
-    document.querySelectorAll('.dash-shop-card').forEach(card => {
-        const show = cat === 'all' || card.dataset.scat === cat;
-        card.style.display = show ? 'flex' : 'none';
-    });
+    applyShopFilters();
 }
 
 /* ============================================================
    BUY ITEM (Applied Directly to SQLite accounts.db)
    ============================================================ */
-async function dashBuyItem(itemKey, name, price) {
+async function dashBuyItem(itemKey, name, price, requiredLevel = 0) {
     if (!currentUser || !currentUser.username) {
         toast('Войдите в аккаунт!');
+        return;
+    }
+
+    const userLevel = Number(currentUser.level ?? 0);
+    if (requiredLevel > 0 && userLevel < requiredLevel) {
+        toast(`Недостаточный уровень! Для «${name}» нужен Lv ${requiredLevel} (у вас: Lv ${userLevel})`);
         return;
     }
 
@@ -655,7 +747,7 @@ function renderInventory() {
     const list = document.getElementById('dashInventoryList');
     if (!list) return;
 
-    const inv = Array.isArray(currentUser?.inventory) ? currentUser.inventory : [];
+    const inv = getCombinedInventory(currentUser);
 
     if (inv.length === 0) {
         list.innerHTML = `
@@ -1075,51 +1167,13 @@ async function renderStats() {
 }
 
 /* ============================================================
-   EMBEDDED SHOP CATALOG (offline fallback)
+   EMBEDDED SHOP CATALOG (shared Winter Update catalog)
    ============================================================ */
 function getEmbeddedCatalog() {
-    return [
-        { key:'vip',              name:'VIP Статус',        price:500000,  required_level:0,  duration:'30 days', category:'vip',      description:'VIP на 30 дней. Farm bonus: +1 XP и +2 money.' },
-        { key:'vip+',             name:'VIP+ Статус',       price:1000000, required_level:0,  duration:'30 days', category:'vip',      description:'VIP+ на 30 дней. Farm bonus: +3 XP и +4 money. Включает косметику и шляпы.' },
-        { key:'shotgun',          name:'Дробовик',          price:1000,    required_level:5,  duration:'dead',    category:'weapons',  description:'Дробовик до смерти.' },
-        { key:'grenade',          name:'Гранатомёт',        price:1000,    required_level:5,  duration:'dead',    category:'weapons',  description:'Гранатомёт до смерти.' },
-        { key:'laser',            name:'Лазерная винтовка', price:1000,    required_level:5,  duration:'dead',    category:'weapons',  description:'Лазерная винтовка до смерти.' },
-        { key:'ninja',            name:'Оружие ниндзя',     price:1000,    required_level:5,  duration:'dead',    category:'weapons',  description:'Оружие ниндзя до смерти.' },
-        { key:'spawn_shotgun',    name:'Спавн-Дробовик',    price:600000,  required_level:33, duration:'forever', category:'weapons',  description:'Дробовик при спавне навсегда.' },
-        { key:'spawn_grenade',    name:'Спавн-Гранатомёт',  price:600000,  required_level:33, duration:'forever', category:'weapons',  description:'Гранатомёт при спавне навсегда.' },
-        { key:'spawn_rifle',      name:'Спавн-Винтовка',    price:600000,  required_level:33, duration:'forever', category:'weapons',  description:'Лазер при спавне навсегда.' },
-        { key:'halo',             name:'Ореол (Halo)',      price:10000,   required_level:5,  duration:'30 days', category:'cosmetics',description:'Кольцо из лазерных точек.' },
-        { key:'epic_circle',      name:'Эпический круг',    price:15000,   required_level:8,  duration:'30 days', category:'cosmetics',description:'Вращающиеся частицы вокруг вас.' },
-        { key:'lovely',           name:'Сердечки (Lovely)', price:12000,   required_level:6,  duration:'30 days', category:'cosmetics',description:'Сердечки при движении.' },
-        { key:'rotating_ball',    name:'Орбитальный шар',   price:20000,   required_level:10, duration:'30 days', category:'cosmetics',description:'Точка вращается вокруг головы.' },
-        { key:'sparkle',          name:'Искры (Sparkle)',   price:25000,   required_level:12, duration:'30 days', category:'cosmetics',description:'Светящиеся искры.' },
-        { key:'heart_hat',        name:'Сердечная шляпка',  price:8000,    required_level:5,  duration:'30 days', category:'cosmetics',description:'Два сердечка над персонажем.' },
-        { key:'pickup_pet',       name:'Питомец',           price:18000,   required_level:9,  duration:'30 days', category:'cosmetics',description:'Питомец летит рядом.' },
-        { key:'lissajous',        name:'Фигура Лиссажу',    price:30000,   required_level:15, duration:'30 days', category:'cosmetics',description:'Фигура Лиссажу вокруг тебя.' },
-        { key:'rainbow',          name:'Радуга (Rainbow)',  price:1500,    required_level:5,  duration:'forever', category:'effects',  description:'Быстрая смена цветов скина.' },
-        { key:'spooky_ghost',     name:'Призрак',           price:1000000, required_level:1,  duration:'forever', category:'effects',  description:'Скрывайся в кустах, стреляй плазмой.' },
-        { key:'dick_gun',         name:'Dick Gun',          price:1000000, required_level:40, duration:'forever', category:'effects',  description:'Только визуал.' },
-        { key:'heart_gun',        name:'Heart Gun',         price:100000,  required_level:30, duration:'forever', category:'effects',  description:'Пистолет стреляет сердечками.' },
-        { key:'death_hammer',     name:'Смерть: Молот',     price:5000,    required_level:8,  duration:'30 days', category:'death',    description:'Эффект смерти: Удар молотом.' },
-        { key:'death_explosion',  name:'Смерть: Взрыв',     price:8000,    required_level:10, duration:'30 days', category:'death',    description:'Эффект смерти: Взрыв.' },
-        { key:'death_damageind',  name:'Смерть: Урон',      price:6000,    required_level:9,  duration:'30 days', category:'death',    description:'Эффект смерти: Индикатор урона.' },
-        { key:'death_crosshair',  name:'Смерть: Прицел',    price:10000,   required_level:11, duration:'30 days', category:'death',    description:'Эффект смерти: Прицел.' },
-        { key:'death_meteor',     name:'Смерть: Метеор',    price:14000,   required_level:13, duration:'30 days', category:'death',    description:'Эффект смерти: Метеор.' },
-        { key:'death_gg',         name:'Смерть: GG',        price:16000,   required_level:14, duration:'30 days', category:'death',    description:'Эффект смерти: GG.' },
-        { key:'death_cross',      name:'Смерть: Крест',     price:20000,   required_level:16, duration:'30 days', category:'death',    description:'Эффект смерти: Крест.' },
-        { key:'death_ghost',      name:'Смерть: Дух',       price:25000,   required_level:18, duration:'30 days', category:'death',    description:'Эффект смерти: Призрак.' },
-        { key:'hat_hammer',       name:'Шляпа-хаммер',      price:10000,   required_level:10, duration:'30 days', category:'hats',     description:'Шляпа: Молот.' },
-        { key:'hat_gun',          name:'Шляпа-пистолет',    price:10000,   required_level:10, duration:'30 days', category:'hats',     description:'Шляпа: Пистолет.' },
-        { key:'hat_shotgun',      name:'Шляпа-дробовик',    price:10000,   required_level:10, duration:'30 days', category:'hats',     description:'Шляпа: Дробовик.' },
-        { key:'hat_grenade',      name:'Шляпа-гранатомёт',  price:10000,   required_level:10, duration:'30 days', category:'hats',     description:'Шляпа: Гранатомёт.' },
-        { key:'hat_laser',        name:'Шляпа-лазер',       price:10000,   required_level:10, duration:'30 days', category:'hats',     description:'Шляпа: Лазер.' },
-        { key:'hat_ninja',        name:'Шляпа-ниндзя',      price:100000,  required_level:10, duration:'30 days', category:'hats',     description:'Шляпа: Ниндзя.' },
-        { key:'hat_party',        name:'Праздничный колпак',price:20000,   required_level:10, duration:'30 days', category:'hats',     description:'Праздничный колпак.' },
-        { key:'hat_tophat',       name:'Цилиндр',           price:200000,  required_level:10, duration:'30 days', category:'hats',     description:'Классический цилиндр.' },
-        { key:'hat_antennae',     name:'Антенны',           price:200000,  required_level:10, duration:'30 days', category:'hats',     description:'Антенны пришельца.' },
-        { key:'hat_horns',        name:'Рога',              price:500000,  required_level:10, duration:'30 days', category:'hats',     description:'Демонические рога.' },
-        { key:'hat_catears',      name:'Ушки котика',       price:500000,  required_level:10, duration:'30 days', category:'hats',     description:'Ушки котика.' }
-    ];
+    if (Array.isArray(window.INFINET_CATALOG) && window.INFINET_CATALOG.length > 0) {
+        return window.INFINET_CATALOG.slice();
+    }
+    return [];
 }
 
 /* ============================================================
