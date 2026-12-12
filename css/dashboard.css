@@ -22,7 +22,8 @@
 .dash-section-heading,.home-section-title,.bank-section-title{font-size:13px;font-weight:500;color:var(--mut);text-transform:uppercase;letter-spacing:.1em;margin:32px 0 12px;display:flex;gap:8px;align-items:center}
 /* cards */
 .home-stat-card,.stats-card,.home-vip-card,.bank-balance-card,.bank-method-card,.bank-pkg,.dash-shop-card,.dash-inv-item,.dash-report-card,.dash-report-item,.home-server-mini,.stats-server-row{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px}
-.home-stats-grid,.stats-overview-grid,.bank-packages,.bank-methods,.home-servers-mini,.dash-shop-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.home-stats-grid,.stats-overview-grid,.bank-packages,.bank-methods,.home-servers-mini{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.dash-shop-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(245px,1fr));gap:12px}
 .home-stat-card{display:flex;gap:12px;align-items:center}.home-stat-icon{color:var(--mut);font-size:18px;width:24px;text-align:center;flex:none}
 .home-stat-info{display:flex;flex-direction:column;gap:2px;min-width:0}
 .home-stat-value,.stats-val{font-size:22px;font-weight:600;line-height:1.2;color:var(--fg)}.home-stat-label,.stats-lbl{font-size:13px;color:var(--mut)}
@@ -35,7 +36,7 @@
 .home-vip-info{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}
 .home-vip-title{font-weight:500;color:var(--fg);font-size:15px}.home-vip-status{color:var(--mut);font-size:13px}
 .home-quick-actions{display:flex;gap:8px;flex-wrap:wrap}
-.quick-action-btn,.btn-buy,.btn-dash-buy,.btn-dash-extend,.btn-dash-owned,.btn-included,.btn-outline{font:inherit;font-size:14px;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 14px;cursor:pointer;display:inline-flex;align-items:center;gap:8px;text-decoration:none;transition:border-color .15s,opacity .15s}
+.quick-action-btn,.btn-buy,.btn-dash-buy,.btn-dash-extend,.btn-dash-owned,.btn-included,.btn-outline{font:inherit;font-size:12px;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:7px 12px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;white-space:nowrap;transition:border-color .15s,opacity .15s}
 .quick-action-btn:hover,.btn-buy:hover,.btn-dash-buy:hover,.btn-dash-extend:hover,.btn-outline:hover{border-color:var(--fg)}
 .btn-dash-buy,.btn-buy,.btn-dash-extend{background:var(--fg);color:var(--bg);border-color:var(--fg)}
 .btn-dash-buy:hover,.btn-buy:hover,.btn-dash-extend:hover{opacity:.85}
@@ -50,14 +51,16 @@
 .dash-shop-tab,.dash-filter-btn,.filter-btn{font:inherit;font-size:11.5px;background:none;border:1px solid var(--line);color:var(--mut);border-radius:20px;padding:4px 11px;cursor:pointer;display:inline-flex;align-items:center;gap:5px;transition:all .15s}
 .dash-shop-tab:hover,.dash-filter-btn:hover,.filter-btn:hover{border-color:var(--fg);color:var(--fg)}
 .dash-shop-tab.active,.dash-filter-btn.active,.filter-btn.active{background:var(--fg);color:var(--bg);border-color:var(--fg)}
-.dash-shop-card{display:flex;flex-direction:column;gap:10px}.dash-shop-card.owned{border-color:var(--fg)}
-.dash-shop-card-icon{font-size:20px;color:var(--mut)}
-.dash-shop-card-body{display:flex;flex-direction:column;gap:8px;flex:1}
-.dash-shop-card-name{font-weight:500;font-size:15px}.dash-shop-card-desc{color:var(--mut);font-size:14px;flex:1}
-.dash-shop-card-badges{display:flex;gap:6px;flex-wrap:wrap}
-.badge-dur,.badge-lvl,.badge-owned,.dash-inv-badge,.bank-pkg-badge{font-size:11px;border:1px solid var(--line);border-radius:6px;padding:1px 7px;color:var(--mut);white-space:nowrap}
+.dash-shop-card{display:flex;flex-direction:column;gap:10px;min-width:0;overflow:hidden}.dash-shop-card.owned{border-color:var(--fg)}
+.dash-shop-card-icon{font-size:18px;color:var(--mut)}
+.dash-shop-card-body{display:flex;flex-direction:column;gap:8px;flex:1;min-width:0}
+.dash-shop-card-name{font-weight:600;font-size:13px;line-height:1.35;overflow-wrap:anywhere}.dash-shop-card-desc{color:var(--mut);font-size:12px;line-height:1.5;flex:1}
+.dash-shop-card-badges{display:flex;gap:5px;flex-wrap:wrap}
+.badge-dur,.badge-lvl,.badge-owned,.dash-inv-badge,.bank-pkg-badge{font-size:10.5px;border:1px solid var(--line);border-radius:6px;padding:2px 7px;color:var(--mut);white-space:nowrap}
 .badge-owned{color:var(--ok);border-color:var(--ok)}
-.dash-shop-card-footer{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:4px;padding-top:8px;border-top:1px solid var(--line)}.dash-shop-card-price{font-weight:600;font-size:14px}
+.dash-shop-card-footer{display:flex;flex-direction:column;align-items:stretch;gap:8px;margin-top:4px;padding-top:10px;border-top:1px solid var(--line)}
+.dash-shop-card-price{font-weight:600;font-size:13px;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.dash-shop-card-footer .btn-dash-buy{width:100%;font-size:11.5px;padding:7px 10px}
 /* inventory */
 .dash-inventory-list,.dash-reports-history,.stats-servers-list{display:flex;flex-direction:column;gap:8px}
 .dash-inv-item{display:flex;align-items:center;gap:12px}.dash-inv-icon{color:var(--mut);width:24px;text-align:center;flex:none}
