@@ -3,13 +3,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>InfiNet — Личный кабинет</title>
-    <meta name="description" content="Личный кабинет игрока InfiNet DDNet: управление балансом Money, магазин привилегий и шляп, инвентарь, статистика и система жалоб.">
+    <title>InfiNet — Личный кабинет | Зимнее обновление</title>
+    <meta name="description" content="Личный кабинет игрока InfiNet DDNet: управление балансом Money, 86+ аксессуаров, VIP/VIP+, инвентарь, статистика и система жалоб.">
     <meta name="keywords" content="дднет личный кабинет, infinet профиль, магазин ddnet, сервер дднет, самый лучший сервер дднет, купить vip ddnet">
     <meta name="robots" content="index, follow">
-    <link rel="icon" type="image/png" href="img/logo.png?v=3.4">
-    <link rel="stylesheet" href="css/style.css?v=4.1">
-    <link rel="stylesheet" href="css/dashboard.css?v=4.1">
+    <meta name="theme-color" content="#fafafa">
+    <link rel="icon" type="image/png" href="img/logo.png?v=5.0">
+    <link rel="stylesheet" href="css/style.css?v=5.0">
+    <link rel="stylesheet" href="css/dashboard.css?v=5.0">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 </head>
 <body class="dash-body">
@@ -19,8 +20,11 @@
 
         <!-- Brand -->
         <div class="dash-brand">
-            <img src="img/logo.png?v=3.4" alt="I/NET" class="dash-logo-img">
+            <img src="img/logo.png?v=5.0" alt="I/NET" class="dash-logo-img">
             <span class="dash-logo-text">I/<span>NET</span></span>
+            <button class="snow-toggle-btn is-active" data-snow-toggle onclick="toggleWinterSnow()" aria-label="Переключить снег" title="Выключить снег" style="margin-left:auto;width:32px;height:32px;">
+                <i class="fas fa-snowflake"></i>
+            </button>
         </div>
 
         <!-- User mini-card -->
@@ -188,17 +192,33 @@
         <div class="dash-tab" id="tab-shop">
             <div class="dash-page-header">
                 <h1 class="dash-page-title"><i class="fas fa-store"></i> Магазин InfiNet</h1>
-                <p class="dash-page-sub">Покупки списываются с игрового баланса <img src="img/coin.png" class="coin-icon" alt="Money"> <strong id="shopMoneyDisp">0</strong></p>
+                <p class="dash-page-sub">86+ постоянных аксессуаров и VIP / VIP+ &bull; Баланс: <img src="img/coin.png" class="coin-icon" alt="Money"> <strong id="shopMoneyDisp">0</strong></p>
             </div>
 
-            <div class="dash-shop-tabs">
-                <button class="dash-shop-tab active" data-scat="all" onclick="filterShop('all', this)">Все</button>
-                <button class="dash-shop-tab" data-scat="vip" onclick="filterShop('vip', this)">VIP</button>
-                <button class="dash-shop-tab" data-scat="hats" onclick="filterShop('hats', this)">Шляпы</button>
-                <button class="dash-shop-tab" data-scat="cosmetics" onclick="filterShop('cosmetics', this)">Косметика</button>
-                <button class="dash-shop-tab" data-scat="death" onclick="filterShop('death', this)">Эффекты смерти</button>
-                <button class="dash-shop-tab" data-scat="weapons" onclick="filterShop('weapons', this)">Оружие</button>
-                <button class="dash-shop-tab" data-scat="effects" onclick="filterShop('effects', this)">Эффекты</button>
+            <div class="catalog-search-row" style="margin-bottom: 12px;">
+                <div class="catalog-search-wrap">
+                    <i class="fas fa-magnifying-glass"></i>
+                    <input type="text" id="dashShopSearch" class="catalog-search-input" placeholder="Поиск по магазину (Pixel, Удочка, FPV, Шляпы...)">
+                </div>
+                <span class="catalog-count-pill" id="dashShopCount">88 предметов</span>
+            </div>
+
+            <div class="dash-shop-tabs" id="dashShopTabs">
+                <button class="dash-shop-tab active" data-scat="all" onclick="filterShop('all', this)"><i class="fas fa-snowflake"></i> Все</button>
+                <button class="dash-shop-tab" data-scat="vip" onclick="filterShop('vip', this)"><i class="fas fa-crown"></i> VIP / VIP+</button>
+                <button class="dash-shop-tab" data-scat="weapons" onclick="filterShop('weapons', this)"><i class="fas fa-gun"></i> Оружия</button>
+                <button class="dash-shop-tab" data-scat="pets" onclick="filterShop('pets', this)"><i class="fas fa-paw"></i> Питомцы</button>
+                <button class="dash-shop-tab" data-scat="fpv" onclick="filterShop('fpv', this)"><i class="fas fa-jet-fighter-up"></i> FPV</button>
+                <button class="dash-shop-tab" data-scat="avatars" onclick="filterShop('avatars', this)"><i class="fas fa-robot"></i> Аватары</button>
+                <button class="dash-shop-tab" data-scat="hats" onclick="filterShop('hats', this)"><i class="fas fa-hat-wizard"></i> Шляпы</button>
+                <button class="dash-shop-tab" data-scat="effects" onclick="filterShop('effects', this)"><i class="fas fa-wand-magic-sparkles"></i> Эффекты</button>
+                <button class="dash-shop-tab" data-scat="fishing" onclick="filterShop('fishing', this)"><i class="fas fa-fish"></i> Рыбалка</button>
+                <button class="dash-shop-tab" data-scat="trails" onclick="filterShop('trails', this)"><i class="fas fa-wind"></i> Следы</button>
+                <button class="dash-shop-tab" data-scat="death" onclick="filterShop('death', this)"><i class="fas fa-skull"></i> Смерть</button>
+                <button class="dash-shop-tab" data-scat="spawn" onclick="filterShop('spawn', this)"><i class="fas fa-bolt"></i> Появление</button>
+                <button class="dash-shop-tab" data-scat="afk" onclick="filterShop('afk', this)"><i class="fas fa-moon"></i> АФК</button>
+                <button class="dash-shop-tab" data-scat="toys" onclick="filterShop('toys', this)"><i class="fas fa-fire"></i> Развлечения</button>
+                <button class="dash-shop-tab" data-scat="other" onclick="filterShop('other', this)"><i class="fas fa-shield-halved"></i> Прочее</button>
             </div>
 
             <div class="dash-shop-grid" id="dashShopGrid">
@@ -248,7 +268,7 @@
                 <div class="bank-method-card">
                     <i class="fas fa-gamepad bank-method-icon text-green"></i>
                     <h3>Фарм в игре</h3>
-                    <p>Убивай противников на серверах InfiNet — зарабатывай Money автоматически!</p>
+                    <p>MoneyTile, обновлённая рыбалка (до 450$ за трофей), финиши KoG, PvP-убийства и бонусы VIP / VIP+ — зарабатывай Money на любом сервере!</p>
                     <a href="index.html#servers" class="btn btn-secondary">
                         <i class="fas fa-server"></i> Выбрать сервер
                     </a>
@@ -392,7 +412,8 @@
     <!-- Toast -->
     <div class="dash-toast" id="dashToast"></div>
 
-    <script src="js/cyber-select.js?v=4.1"></script>
-    <script src="js/dashboard.js?v=4.1"></script>
+    <script src="js/catalog.js?v=5.0"></script>
+    <script src="js/cyber-select.js?v=5.0"></script>
+    <script src="js/dashboard.js?v=5.0"></script>
 </body>
 </html>
