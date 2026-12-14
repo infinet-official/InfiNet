@@ -194,7 +194,9 @@
         const ctx = canvas.getContext('2d');
         if (!ctx) return;
 
-        let enabled = localStorage.getItem('infinet_snow') !== '0' && !reduced;
+        let preference = null;
+        try { preference = localStorage.getItem('infinet_snow'); } catch {}
+        let enabled = preference === null ? !reduced : preference === '1';
         let w = 0, h = 0, dpr = 1;
         let flakes = [];
         let raf = 0;
@@ -223,7 +225,6 @@
         }
 
         let t = 0;
-        const darkMq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
         function frame() {
             raf = 0;
             if (!enabled) {
@@ -231,7 +232,6 @@
                 return;
             }
             t += 0.012;
-            const isDark = darkMq ? darkMq.matches : false;
             ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
             ctx.clearRect(0, 0, w, h);
 
@@ -243,10 +243,8 @@
                 if (f.x > w + 6) f.x = -6;
                 if (f.x < -6) f.x = w + 6;
 
-                ctx.globalAlpha = isDark ? f.alpha * 0.75 : f.alpha * 0.6;
-                ctx.fillStyle = isDark
-                    ? (f.tint === '#38bdf8' ? '#bae6fd' : '#ffffff')
-                    : (f.tint === '#38bdf8' ? '#7dd3fc' : '#94a3b8');
+                ctx.globalAlpha = f.alpha * 0.8;
+                ctx.fillStyle = f.tint === "#38bdf8" ? "#bae6fd" : "#ffffff";
                 ctx.beginPath();
                 ctx.arc(f.x, f.y, f.r, 0, 6.2832);
                 ctx.fill();
@@ -265,7 +263,7 @@
 
         window.toggleWinterSnow = function () {
             enabled = !enabled;
-            localStorage.setItem('infinet_snow', enabled ? '1' : '0');
+            try { localStorage.setItem('infinet_snow', enabled ? '1' : '0'); } catch {}
             syncToggleButtons();
             if (enabled && !raf) raf = requestAnimationFrame(frame);
             else if (!enabled) ctx.clearRect(0, 0, canvas.width, canvas.height);

@@ -4,16 +4,58 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>InfiNet — Личный кабинет | Зимнее обновление</title>
-    <meta name="description" content="Личный кабинет игрока InfiNet DDNet: управление балансом Money, 86+ аксессуаров, VIP/VIP+, инвентарь, статистика и система жалоб.">
+    <meta name="description" content="Личный кабинет игрока InfiNet DDNet: управление балансом Money, 88 аксессуаров, VIP/VIP+, инвентарь, статистика и система жалоб.">
     <meta name="keywords" content="дднет личный кабинет, infinet профиль, магазин ddnet, сервер дднет, самый лучший сервер дднет, купить vip ddnet">
     <meta name="robots" content="index, follow">
-    <meta name="theme-color" content="#fafafa">
+    <meta name="theme-color" content="#060e1b">
     <link rel="icon" type="image/png" href="img/logo.png?v=5.0">
-    <link rel="stylesheet" href="css/style.css?v=5.2">
-    <link rel="stylesheet" href="css/dashboard.css?v=5.2">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css?v=7.1">
+    <link rel="stylesheet" href="css/dashboard.css?v=7.1">
+    <link rel="stylesheet" href="vendor/css/all.min.css">
+    <link rel="stylesheet" href="css/infinet.css?v=7.1">
 </head>
 <body class="dash-body">
+    <section id="signIn">
+        <div class="gate-inner">
+            <a class="back-home" href="index.html">← На главную</a>
+            <img class="gate-wordmark" src="img/wordmark.svg" alt="InfiNet">
+            <h1>Личный кабинет</h1>
+            <div class="modal-tabs">
+                <button class="modal-tab active" data-auth="login" onclick="switchAuthTab('login')">Вход</button>
+                <button class="modal-tab" data-auth="register" onclick="switchAuthTab('register')">Регистрация</button>
+            </div>
+
+            <p id="authStatus" role="status">Проверяем сессию…</p>
+
+            <!-- Login Form -->
+            <form id="loginForm" class="modal-form" hidden>
+                <div class="form-group">
+                    <label for="loginUsername">Игровой ник</label>
+                    <input type="text" id="loginUsername" autocomplete="username" required placeholder="Ваш ник в DDNet">
+                </div>
+                <div class="form-group">
+                    <label for="loginPassword">Пароль</label>
+                    <input type="password" id="loginPassword" autocomplete="current-password" required placeholder="Введите пароль">
+                </div>
+                <button type="submit" class="btn btn-primary btn-block">Войти в аккаунт</button>
+            </form>
+
+            <!-- Register Form -->
+            <form id="registerForm" class="modal-form" hidden>
+                <div class="form-group">
+                    <label for="regUsername">Игровой ник (от 3 символов)</label>
+                    <input type="text" id="regUsername" autocomplete="username" required placeholder="Придумайте ник">
+                </div>
+                <div class="form-group">
+                    <label for="regPassword">Пароль (от 6 символов)</label>
+                    <input type="password" id="regPassword" autocomplete="new-password" required placeholder="Придумайте пароль">
+                </div>
+                <p class="modal-bonus"><i class="fas fa-shield-halved text-cyan"></i> Аккаунт синхронизируется с серверами InfiNet</p>
+                <button type="submit" class="btn btn-primary btn-block">Создать аккаунт</button>
+            </form>
+        </div>
+    </section>
+    <div id="account" hidden>
 
     <!-- ══════════ SIDEBAR ══════════ -->
     <aside class="dash-sidebar" id="dashSidebar">
@@ -21,7 +63,7 @@
         <!-- Brand -->
         <div class="dash-brand">
             <img src="img/logo.png?v=5.0" alt="I/NET" class="dash-logo-img">
-            <span class="dash-logo-text">I/<span>NET</span></span>
+            <span class="dash-logo-text">InfiNet</span>
             <button class="snow-toggle-btn is-active" data-snow-toggle onclick="toggleWinterSnow()" aria-label="Переключить снег" title="Выключить снег" style="margin-left:auto;width:32px;height:32px;">
                 <i class="fas fa-snowflake"></i>
             </button>
@@ -192,7 +234,7 @@
         <div class="dash-tab" id="tab-shop">
             <div class="dash-page-header">
                 <h1 class="dash-page-title"><i class="fas fa-store"></i> Магазин InfiNet</h1>
-                <p class="dash-page-sub">86+ аксессуаров и VIP / VIP+ на 30 дней &bull; Баланс: <img src="img/coin.png" class="coin-icon" alt="Money"> <strong id="shopMoneyDisp">0</strong></p>
+                <p class="dash-page-sub">88 аксессуаров и VIP / VIP+ на 30 дней &bull; Баланс: <img src="img/coin.png" class="coin-icon" alt="Money"> <strong id="shopMoneyDisp">0</strong></p>
             </div>
 
             <div class="catalog-search-row" style="margin-bottom: 12px;">
@@ -412,8 +454,10 @@
     <!-- Toast -->
     <div class="dash-toast" id="dashToast"></div>
 
-    <script src="js/catalog.js?v=5.2"></script>
-    <script src="js/cyber-select.js?v=5.2"></script>
-    <script src="js/dashboard.js?v=5.2"></script>
+    </div>
+    <script src="js/session.js?v=7.1"></script>
+    <script src="js/catalog.js?v=7.1"></script>
+    <script src="js/cyber-select.js?v=7.1"></script>
+    <script src="js/dashboard.js?v=7.1"></script>
 </body>
 </html>
