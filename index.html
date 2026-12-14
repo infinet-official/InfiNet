@@ -3,27 +3,27 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>InfiNet — Зимнее обновление | DDNet Servers Portal</title>
+    <title>InfiNet — серверы DDNet и Teeworlds</title>
 
     <!-- SEO Meta Tags -->
-    <meta name="description" content="InfiNet — зимнее обновление DDNet и Teeworlds: 86+ аксессуаров, питомец Pixel с 5 мини-играми, реалистичная рыбалка, FPV-дроны, King of Gores (KoG), FNG2+, Block CLB и Train Gores.">
+    <meta name="description" content="InfiNet — зимнее обновление DDNet и Teeworlds: 88 аксессуаров, питомец Pixel с 5 мини-играми, реалистичная рыбалка, FPV-дроны, King of Gores (KoG), FNG2+, Block CLB и Train Gores.">
     <meta name="keywords" content="самый лучший сервер дднет, сервер дднет, сервера дднет, лучший сервер дднет, дднет сервера, ddnet сервер, дднет сервера россия, ddnet servers, teeworlds сервера, самый лучший сервер teeworlds, fng ddnet, kog ddnet, block ddnet, train gores, infinet, infinet ddnet, играть в ddnet, топ серверов ddnet, лучший сервер teeworlds, дднет онлайн, ddnet ru, ddnet косметика, ddnet рыбалка">
     <meta name="author" content="InfiNet Community">
     <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
-    <meta name="theme-color" content="#fafafa">
+    <meta name="theme-color" content="#060e1b">
 
     <!-- Open Graph / VK / Telegram / Discord -->
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="InfiNet Gaming Portal">
     <meta property="og:title" content="InfiNet — Зимнее обновление DDNet &amp; Косметика">
-    <meta property="og:description" content="86+ аксессуаров, питомец Pixel, новая рыбалка, FPV-дроны и лучшие серверы DDNet: KoG, FNG2+, Block CLB и Train Gores!">
+    <meta property="og:description" content="88 аксессуаров, питомец Pixel, новая рыбалка, FPV-дроны и лучшие серверы DDNet: KoG, FNG2+, Block CLB и Train Gores!">
     <meta property="og:image" content="img/logo.png">
     <meta property="og:locale" content="ru_RU">
 
     <!-- Twitter Card -->
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="InfiNet — Зимнее обновление DDNet">
-    <meta name="twitter:description" content="86+ аксессуаров, питомец Pixel, переработанная рыбалка и серверы KoG, FNG2+, Block CLB, Train Gores.">
+    <meta name="twitter:description" content="88 аксессуаров, питомец Pixel, переработанная рыбалка и серверы KoG, FNG2+, Block CLB, Train Gores.">
     <meta name="twitter:image" content="img/logo.png">
 
     <!-- Schema.org Structured Data for Google & Yandex -->
@@ -49,20 +49,20 @@
     </script>
 
     <link rel="icon" type="image/png" href="img/logo.png?v=5.0">
-    <link rel="stylesheet" href="css/style.css?v=5.2">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css?v=7.1">
+    <link rel="stylesheet" href="vendor/css/all.min.css">
+    <link rel="stylesheet" href="css/infinet.css?v=7.1">
 </head>
 <body>
 
     <!-- Navigation -->
     <nav class="navbar" id="navbar">
         <div class="nav-container">
-            <a href="#home" class="nav-brand">
+            <a href="#home" class="nav-brand" aria-label="InfiNet — главная">
                 <img src="img/logo.png?v=5.0" alt="InfiNet Logo" class="nav-logo-img">
-                <span class="nav-logo-text">I/<span>NET</span></span>
+                <span class="nav-logo-text">InfiNet</span>
             </a>
             <ul class="nav-links" id="navLinks">
-                <li><a href="#home" class="nav-link active">Главная</a></li>
                 <li><a href="#servers" class="nav-link">Серверы</a></li>
                 <li><a href="#cosmetics" class="nav-link">Косметика</a></li>
                 <li><a href="#rules" class="nav-link">Правила</a></li>
@@ -70,14 +70,9 @@
                 <li><a href="#contacts" class="nav-link">Контакты</a></li>
             </ul>
             <div class="nav-user-area" id="navUserArea">
-                <button class="nav-auth-btn" id="openAuthModalBtn" onclick="openModal('authModal')">
-                    <i class="fas fa-right-to-bracket"></i> Войти
-                </button>
+                <a class="nav-auth-btn" href="dashboard.html">Войти</a>
             </div>
-            <button class="snow-toggle-btn is-active" data-snow-toggle onclick="toggleWinterSnow()" aria-label="Переключить снег" title="Выключить снег">
-                <i class="fas fa-snowflake"></i>
-            </button>
-            <button class="nav-toggle" id="navToggle" aria-label="Открыть меню">
+            <button class="nav-toggle" id="navToggle" aria-expanded="false" aria-controls="navLinks" aria-label="Открыть меню">
                 <span></span><span></span><span></span>
             </button>
         </div>
@@ -85,212 +80,58 @@
 
     <!-- Hero Section -->
     <section class="hero" id="home">
-        <div class="hero-content">
-            <h1 class="hero-title">Infi<span>Net</span></h1>
-
-            <p class="hero-subtitle"><i class="fas fa-snowflake"></i> WINTER EDITION &bull; COMMUNITY</p>
-
-            <p class="hero-description">
-                Лучшие игровые площадки DDNet: King of Gores, FNG, Block CLB и Train Gores.<br>
-                Зимнее обновление: 86+ аксессуаров, питомец Pixel и новая рыбалка.
-            </p>
-
-            <div class="hero-buttons">
-                <a href="#servers" class="btn btn-primary">
-                    <i class="fas fa-gamepad"></i> Выбрать сервер
-                </a>
-                <a href="#cosmetics" class="btn btn-secondary">
-                    <i class="fas fa-snowflake"></i> Косметика
-                </a>
-                <a href="https://t.me/InfiNet_official" target="_blank" class="btn btn-secondary">
-                    <i class="fab fa-telegram"></i> Telegram канал
-                </a>
-            </div>
-
-            <div class="hero-stats">
-                <div class="stat">
-                    <span class="stat-number" id="serverCount">7</span>
-                    <span class="stat-label">Серверов</span>
-                </div>
-                <div class="stat">
-                    <span class="stat-number" id="onlinePlayerCount">0</span>
-                    <span class="stat-label">Общий онлайн</span>
-                </div>
-                <div class="stat">
-                    <span class="stat-number">86+</span>
-                    <span class="stat-label">Аксессуаров</span>
-                </div>
-                <div class="stat">
-                    <span class="stat-number">4</span>
-                    <span class="stat-label">Режима игры</span>
-                </div>
-            </div>
+        <div class="poster">
+            <h1><img src="img/wordmark.svg" alt="InfiNet"></h1>
+            <div class="mobile-intro">Серверы<br>DDNet <span>и</span><br>Teeworlds<a href="https://t.me/InfiNet_official" target="_blank" rel="noopener"><i class="fab fa-telegram"></i> Telegram</a></div>
+            <img class="tee" src="img/tee.png" fetchpriority="high" alt="">
         </div>
     </section>
 
-    <!-- Servers Section -->
-    <section class="section" id="servers">
-        <div class="container">
-            <div class="section-header">
-                <h2 class="section-title">
-                    <i class="fas fa-server"></i> Наши серверы
-                </h2>
-                <p class="section-subtitle">Кликни по адресу, чтобы мгновенно скопировать IP</p>
-            </div>
-
-            <div class="servers-grid">
-                <!-- Block CLB -->
-                <div class="server-card" data-category="block">
-                    <div class="server-header">
-                        <div class="server-status" title="Проверка статуса..."></div>
-                        <span class="server-badge block">Block</span>
-                    </div>
-                    <h3 class="server-name">InfiNet | I | block clb</h3>
-                    <div class="server-info">
-                        <div class="server-detail">
-                            <i class="fas fa-map"></i>
-                            <span>Карта: <strong>Copy Love Box IN</strong></span>
-                        </div>
-                        <div class="server-detail">
-                            <i class="fas fa-users"></i>
-                            <span class="player-count" data-port="25555">Загрузка...</span>
-                        </div>
-                    </div>
-                    <button class="server-ip" onclick="copyIP('82.148.243.178:25555')">
-                        <i class="fas fa-copy"></i> 82.148.243.178:25555
-                    </button>
-                </div>
-
-                <!-- KoG Servers -->
-                <div class="server-card" data-category="kog">
-                    <div class="server-header">
-                        <div class="server-status" title="Проверка статуса..."></div>
-                        <span class="server-badge kog">KoG</span>
-                    </div>
-                    <h3 class="server-name">InfiNet | I | KoG</h3>
-                    <div class="server-info">
-                        <div class="server-detail">
-                            <i class="fas fa-map"></i>
-                            <span>Карта: <strong>Aip-Gores</strong></span>
-                        </div>
-                        <div class="server-detail">
-                            <i class="fas fa-users"></i>
-                            <span class="player-count" data-port="18358">Загрузка...</span>
-                        </div>
-                    </div>
-                    <button class="server-ip" onclick="copyIP('82.148.243.178:18358')">
-                        <i class="fas fa-copy"></i> 82.148.243.178:18358
-                    </button>
-                </div>
-
-                <div class="server-card" data-category="kog">
-                    <div class="server-header">
-                        <div class="server-status" title="Проверка статуса..."></div>
-                        <span class="server-badge kog">KoG</span>
-                    </div>
-                    <h3 class="server-name">InfiNet | II | KoG</h3>
-                    <div class="server-info">
-                        <div class="server-detail">
-                            <i class="fas fa-map"></i>
-                            <span>Карта: <strong>King_of_Mountains</strong></span>
-                        </div>
-                        <div class="server-detail">
-                            <i class="fas fa-users"></i>
-                            <span class="player-count" data-port="27099">Загрузка...</span>
-                        </div>
-                    </div>
-                    <button class="server-ip" onclick="copyIP('82.148.243.178:27099')">
-                        <i class="fas fa-copy"></i> 82.148.243.178:27099
-                    </button>
-                </div>
-
-                <div class="server-card" data-category="kog">
-                    <div class="server-header">
-                        <div class="server-status" title="Проверка статуса..."></div>
-                        <span class="server-badge kog">KoG</span>
-                    </div>
-                    <h3 class="server-name">InfiNet | III | KoG</h3>
-                    <div class="server-info">
-                        <div class="server-detail">
-                            <i class="fas fa-map"></i>
-                            <span>Карта: <strong>Outer</strong></span>
-                        </div>
-                        <div class="server-detail">
-                            <i class="fas fa-users"></i>
-                            <span class="player-count" data-port="40021">Загрузка...</span>
-                        </div>
-                    </div>
-                    <button class="server-ip" onclick="copyIP('82.148.243.178:40021')">
-                        <i class="fas fa-copy"></i> 82.148.243.178:40021
-                    </button>
-                </div>
-
-                <!-- FNG Servers -->
-                <div class="server-card" data-category="fng">
-                    <div class="server-header">
-                        <div class="server-status" title="Проверка статуса..."></div>
-                        <span class="server-badge fng">FNG</span>
-                    </div>
-                    <h3 class="server-name">InfiNet | I | FNG</h3>
-                    <div class="server-info">
-                        <div class="server-detail">
-                            <i class="fas fa-map"></i>
-                            <span>Карта: <strong>FNGIN</strong></span>
-                        </div>
-                        <div class="server-detail">
-                            <i class="fas fa-users"></i>
-                            <span class="player-count" data-port="40050">Загрузка...</span>
-                        </div>
-                    </div>
-                    <button class="server-ip" onclick="copyIP('82.148.243.178:40050')">
-                        <i class="fas fa-copy"></i> 82.148.243.178:40050
-                    </button>
-                </div>
-
-                <div class="server-card" data-category="fng">
-                    <div class="server-header">
-                        <div class="server-status" title="Проверка статуса..."></div>
-                        <span class="server-badge fng">FNG</span>
-                    </div>
-                    <h3 class="server-name">InfiNet | II | FNG GRENADE</h3>
-                    <div class="server-info">
-                        <div class="server-detail">
-                            <i class="fas fa-map"></i>
-                            <span>Карта: <strong>FNGIN</strong></span>
-                        </div>
-                        <div class="server-detail">
-                            <i class="fas fa-users"></i>
-                            <span class="player-count" data-port="40156">Загрузка...</span>
-                        </div>
-                    </div>
-                    <button class="server-ip" onclick="copyIP('82.148.243.178:40156')">
-                        <i class="fas fa-copy"></i> 82.148.243.178:40156
-                    </button>
-                </div>
-
-                <!-- Train Gores -->
-                <div class="server-card" data-category="train">
-                    <div class="server-header">
-                        <div class="server-status" title="Проверка статуса..."></div>
-                        <span class="server-badge train">Train</span>
-                    </div>
-                    <h3 class="server-name">InfiNet | I | Train Gores/kog</h3>
-                    <div class="server-info">
-                        <div class="server-detail">
-                            <i class="fas fa-map"></i>
-                            <span>Карта: <strong>Тренировка_Gores</strong></span>
-                        </div>
-                        <div class="server-detail">
-                            <i class="fas fa-users"></i>
-                            <span class="player-count" data-port="50014">Загрузка...</span>
-                        </div>
-                    </div>
-                    <button class="server-ip" onclick="copyIP('82.148.243.178:50014')">
-                        <i class="fas fa-copy"></i> 82.148.243.178:50014
-                    </button>
-                </div>
-            </div>
+    <section class="section" id="servers" aria-label="Серверы DDNet">
+        <div class="directory">
+            <button class="mode-row" data-pick="block" aria-haspopup="dialog">
+                <span class="num">01</span><span class="mode-name">Block</span>
+                <span class="population">…</span>
+                <span class="play"><i class="fa-solid fa-arrow-right"></i> Играть</span>
+            </button>
+            <button class="mode-row" data-pick="kog" aria-haspopup="dialog">
+                <span class="num">02</span><span class="mode-name">KoG</span>
+                <span class="population">…</span>
+                <span class="play"><i class="fa-solid fa-arrow-right"></i> Играть</span>
+            </button>
+            <button class="mode-row" data-pick="fng" aria-haspopup="dialog">
+                <span class="num">03</span><span class="mode-name">FNG</span>
+                <span class="population">…</span>
+                <span class="play"><i class="fa-solid fa-arrow-right"></i> Играть</span>
+            </button>
+            <button class="mode-row" data-pick="train" aria-haspopup="dialog">
+                <span class="num">04</span><span class="mode-name">Train Gores</span>
+                <span class="population">…</span>
+                <span class="play"><i class="fa-solid fa-arrow-right"></i> Играть</span>
+            </button>
+            <button class="show-all" data-pick="all" aria-haspopup="dialog"><i class="fas fa-magnifying-glass"></i> Все серверы DDNet</button>
         </div>
+        <dialog id="picker" aria-labelledby="pickerTitle">
+            <button class="dismiss" aria-label="Закрыть" onclick="this.closest('dialog').close()">×</button>
+            <div class="server-heading">
+                <h2 class="section-title" id="pickerTitle">Серверы <span id="serverCount"></span></h2>
+                <span id="network" role="status">Проверяем онлайн…</span>
+            </div>
+            <div class="tools">
+                <div id="modes" role="group" aria-label="Режим игры">
+                    <button data-mode="all" aria-pressed="true">Все</button>
+                    <button data-mode="block" aria-pressed="false">Block</button>
+                    <button data-mode="kog" aria-pressed="false">KoG</button>
+                    <button data-mode="fng" aria-pressed="false">FNG</button>
+                    <button data-mode="train" aria-pressed="false">Train Gores</button>
+                </div>
+                <label class="search"><i class="fas fa-search"></i><input id="query" type="search" aria-label="Поиск сервера или карты" placeholder="Поиск сервера или карты"></label>
+            </div>
+            <div class="servers-grid"></div>
+            <p id="noMatches" hidden>Ничего не найдено. Измени запрос или выбери другой режим.</p>
+            <p class="hint">«Играть» открывает DDNet. Если игра не запустилась, скопируй адрес и вставь его в клиент.</p>
+            <span id="copyNotice" role="status"></span>
+        </dialog>
     </section>
 
     <!-- Winter Update & Cosmetics Section -->
@@ -298,16 +139,16 @@
         <div class="container">
             <div class="section-header">
                 <h2 class="section-title">
-                    <i class="fas fa-snowflake"></i> Зимнее обновление и косметика
+                    <i class="fas fa-snowflake"></i> Косметика
                 </h2>
-                <p class="section-subtitle">Обновлённый магазин на серверах — 86+ аксессуаров на 30 дней с продлением</p>
+                <p class="section-subtitle">88 аксессуаров на 30 дней с возможностью продления</p>
             </div>
 
             <div class="update-grid">
                 <div class="update-card">
                     <div class="update-icon"><i class="fas fa-wand-magic-sparkles"></i></div>
-                    <h3>86+ аксессуаров</h3>
-                    <p>13 категорий: оружия, питомцы, FPV-дроны, аватары, шляпы, эффекты, следы, спавн, смерть и AFK.</p>
+                    <h3>88 аксессуаров</h3>
+                    <p>Шляпы, питомцы, FPV-дроны, следы и эффекты появления. В каталоге можно искать по названию.</p>
                 </div>
                 <div class="update-card">
                     <div class="update-icon"><i class="fas fa-paw"></i></div>
@@ -322,7 +163,7 @@
                 <div class="update-card">
                     <div class="update-icon"><i class="fas fa-crown"></i></div>
                     <h3>Инвентарь &amp; VIP+</h3>
-                    <p>Новый 1-клик инвентарь в голосовании, Дик-ган в оружиях, Прыжок от стен на Тренировка_Gores и бонусы VIP / VIP+.</p>
+                    <p>Открывай инвентарь через меню голосования. На карте Тренировка_Gores теперь можно прыгать от стен.</p>
                 </div>
             </div>
 
@@ -523,7 +364,7 @@
         <div class="container">
             <div class="section-header">
                 <h2 class="section-title">
-                    <i class="fas fa-user-astronaut"></i> Администрация &amp; Модерация
+                    <i class="fas fa-user-astronaut"></i> Команда
                 </h2>
                 <p class="section-subtitle">Команда проекта, обеспечивающая комфортную игру на InfiNet</p>
             </div>
@@ -556,14 +397,14 @@
             <div class="contacts-grid">
                 <a href="https://t.me/InfiNet_official" target="_blank" class="contact-card telegram">
                     <i class="fab fa-telegram"></i>
-                    <h3>Telegram Канал</h3>
+                    <h3>Telegram-канал</h3>
                     <p>Новости, анонсы ивентов, разбаны и общение</p>
                     <span class="contact-link">@InfiNet_official</span>
                 </a>
 
                 <div class="contact-card server-info-card">
                     <i class="fas fa-network-wired"></i>
-                    <h3>IP Сети Серверов</h3>
+                    <h3>IP серверов</h3>
                     <p>Единый хост для всех серверов InfiNet</p>
                     <span class="contact-link">82.148.243.178</span>
                 </div>
@@ -584,7 +425,7 @@
             <div class="footer-content">
                 <div class="footer-brand">
                     <img src="img/logo.png?v=5.0" alt="I/NET" class="footer-logo-img">
-                    <span class="footer-logo-text">I/NET</span>
+                    <span class="footer-logo-text">InfiNet</span>
                 </div>
                 <div class="footer-nav">
                     <a href="#home">Главная</a>
@@ -594,7 +435,10 @@
                     <a href="#team">Команда</a>
                     <a href="#contacts">Контакты</a>
                 </div>
-                <div class="footer-links">
+                <div class="footer-links">            <button class="snow-toggle-btn is-active" data-snow-toggle onclick="toggleWinterSnow()" aria-label="Переключить снег" title="Выключить снег">
+                <i class="fas fa-snowflake"></i>
+            </button>
+
                     <a href="https://t.me/InfiNet_official" target="_blank" aria-label="Telegram"><i class="fab fa-telegram"></i></a>
                 </div>
             </div>
@@ -605,53 +449,14 @@
         </div>
     </footer>
 
-    <!-- Auth Modal (Login / Register) -->
-    <div class="modal-overlay" id="authModal">
-        <div class="modal-card">
-            <button class="modal-close" onclick="closeModal('authModal')">&times;</button>
-            <div class="modal-tabs">
-                <button class="modal-tab active" id="tabLogin" onclick="switchAuthTab('login')">Вход</button>
-                <button class="modal-tab" id="tabRegister" onclick="switchAuthTab('register')">Регистрация</button>
-            </div>
-
-            <div id="authAlert" class="auth-alert" style="display: none;"></div>
-
-            <!-- Login Form -->
-            <form id="loginForm" class="modal-form">
-                <div class="form-group">
-                    <label for="loginUsername">Игровой ник</label>
-                    <input type="text" id="loginUsername" required placeholder="Ваш ник в DDNet">
-                </div>
-                <div class="form-group">
-                    <label for="loginPassword">Пароль</label>
-                    <input type="password" id="loginPassword" required placeholder="Введите пароль">
-                </div>
-                <button type="submit" class="btn btn-primary btn-block">Войти в аккаунт</button>
-            </form>
-
-            <!-- Register Form -->
-            <form id="registerForm" class="modal-form" style="display: none;">
-                <div class="form-group">
-                    <label for="regUsername">Игровой ник (от 3 символов)</label>
-                    <input type="text" id="regUsername" required placeholder="Придумайте ник">
-                </div>
-                <div class="form-group">
-                    <label for="regPassword">Пароль (от 6 символов)</label>
-                    <input type="password" id="regPassword" required placeholder="Придумайте пароль">
-                </div>
-                <p class="modal-bonus"><i class="fas fa-shield-halved text-cyan"></i> Аккаунт синхронизируется с серверами InfiNet</p>
-                <button type="submit" class="btn btn-primary btn-block">Создать аккаунт</button>
-            </form>
-        </div>
-    </div>
-
     <!-- Copy Notification Toast -->
-    <div class="copy-toast" id="copyToast">
+    <div role="status" class="copy-toast" id="copyToast">
         <i class="fas fa-check-circle"></i> IP адрес скопирован в буфер!
     </div>
 
-    <script src="js/catalog.js?v=5.2"></script>
-    <script src="js/cyber-select.js?v=5.2"></script>
-    <script src="js/main.js?v=5.2"></script>
+    <script src="js/session.js?v=7.1"></script>
+    <script src="js/catalog.js?v=7.1"></script>
+    <script src="js/cyber-select.js?v=7.1"></script>
+    <script src="js/main.js?v=7.1"></script>
 </body>
 </html>

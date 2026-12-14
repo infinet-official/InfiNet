@@ -41,18 +41,99 @@ let shopSearchQuery = '';
 /* ============================================================
    BOOT
    ============================================================ */
-document.addEventListener('DOMContentLoaded', async () => {
-    // Auth guard — must be logged in with a valid server token
-    currentUser = JSON.parse(localStorage.getItem('infinet_user') || 'null');
-    userToken   = localStorage.getItem('infinet_token') || null;
+const gate = document.querySelector('#signIn');
+const account = document.querySelector('#account');
+const statusLine = document.querySelector('#authStatus');
+let started = false;
 
-    if (!currentUser || !currentUser.username || !userToken || userToken === 'local_jwt_demo') {
-        localStorage.removeItem('infinet_user');
-        localStorage.removeItem('infinet_token');
-        window.location.href = 'index.html';
+function switchAuthTab(type) {
+    for (const key of ['login', 'register']) {
+        document.querySelector('#' + key + 'Form').hidden = key !== type;
+        document.querySelector('[data-auth="' + key + '"]').classList.toggle('active', key === type);
+    }
+    statusLine.textContent = '';
+}
+
+function requireLogin(message) {
+    session.clear();
+    currentUser = null;
+    userToken = null;
+    account.hidden = true;
+    gate.hidden = false;
+    switchAuthTab('login');
+    statusLine.textContent = message;
+    if (started) {
+        // Discard the previous player's UI and polling tasks before the next login.
+        const url = new URL(location.href);
+        url.searchParams.set('expired', '1');
+        location.replace(url.href);
+    }
+}
+
+document.addEventListener('DOMContentLoaded', async () => {
+    const expired = new URLSearchParams(location.search).has('expired');
+    if (expired) history.replaceState(null, '', location.pathname + location.hash);
+    for (const form of gate.querySelectorAll('form')) {
+        form.addEventListener('submit', async event => {
+            event.preventDefault();
+            const action = form.id === 'loginForm' ? 'login' : 'register';
+            const username = form.querySelector('input[type=text]').value.trim();
+            const password = form.querySelector('input[type=password]').value;
+            if (!username) {
+                statusLine.textContent = 'Укажи игровой ник.';
+                return;
+            }
+            const buttons = gate.querySelectorAll('button');
+            buttons.forEach(b => b.disabled = true);
+            statusLine.textContent = 'Проверяем данные…';
+            try {
+                const response = await fetch(API_BASE + '/auth/' + action, {
+                    method:'POST', headers:{'Content-Type':'application/json'},
+                    body:JSON.stringify({username, password}), signal:AbortSignal.timeout(12000)
+                });
+                const data = await response.json();
+                if (!response.ok || !data.success) {
+                    statusLine.textContent = data.error || 'Не удалось войти. Проверь ник и пароль.';
+                    return;
+                }
+                if (!data.user?.username || !data.token || data.token === 'local_jwt_demo') {
+                    statusLine.textContent = 'Сервер не выдал сессию. Обратись к администрации InfiNet.';
+                    return;
+                }
+                form.reset();
+                currentUser = {...data.user, inventory:data.inventory || []};
+                userToken = data.token;
+                session.save(currentUser, userToken);
+                startDashboard();
+            } catch {
+                statusLine.textContent = 'Сервер авторизации не отвечает. Попробуй ещё раз.';
+            } finally {
+                buttons.forEach(b => b.disabled = false);
+            }
+        });
+    }
+    ({user:currentUser, token:userToken} = session.read());
+    if (!userToken) {
+        requireLogin(expired ? 'Сессия истекла. Войди снова.' : '');
         return;
     }
+    statusLine.textContent = 'Проверяем сессию…';
+    gate.querySelectorAll(".modal-tab").forEach(button => button.disabled = true);
+    const valid = await syncProfileWithServer();
+    gate.querySelectorAll(".modal-tab").forEach(button => button.disabled = false);
+    if (valid) startDashboard();
+    else if (userToken) {
+        switchAuthTab("login");
+        gate.hidden = false;
+        statusLine.textContent = 'Не удалось проверить сессию. Обнови страницу или войди заново.';
+    }
+});
 
+function startDashboard() {
+    if (started) return;
+    started = true;
+    gate.hidden = true;
+    account.hidden = false;
     // Start particles
     initDashParticles();
 
@@ -67,8 +148,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         showTab(hash, btn);
     }
 
-    // IMMEDIATE LIVE SYNC with database (accounts.db)
-    await syncProfileWithServer();
+    renderInventory();
 
     // DYNAMIC POLLING: re-sync with game server every 3 seconds (real-time balance, items, reports)
     setInterval(async () => {
@@ -105,7 +185,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     // Bind report form
     initDashReportForm();
-});
+}
 
 /* ============================================================
    LIVE SYNC WITH DATABASE (accounts.db)
@@ -115,19 +195,16 @@ async function syncProfileWithServer() {
 
     try {
         const username = currentUser.username;
-        const headers = { 'X-Username': username };
+        const headers = session.headers(username, userToken);
         if (userToken) headers['Authorization'] = `Bearer ${userToken}`;
 
         const resp = await fetch(`${API_BASE}/user/profile?username=${encodeURIComponent(username)}`, {
-            headers
+            headers, cache:'no-store', signal:AbortSignal.timeout(10000)
         });
 
         if (resp.status === 401 || resp.status === 403) {
-            localStorage.removeItem('infinet_user');
-            localStorage.removeItem('infinet_token');
-            alert('Сессия недействительна или завершена. Пожалуйста, выполните вход снова.');
-            window.location.href = 'index.html';
-            return;
+            requireLogin('Сессия истекла. Войди снова.');
+            return false;
         }
 
         if (resp.ok) {
@@ -141,8 +218,9 @@ async function syncProfileWithServer() {
                     ...data.user,
                     inventory: data.inventory || []
                 };
-                localStorage.setItem('infinet_user', JSON.stringify(currentUser));
+                session.save(currentUser, userToken);
 
+                if (!started) return true;
                 // Re-render UI
                 populateSidebar();
                 populateHome();
@@ -269,8 +347,7 @@ function toggleSidebar() {
 }
 
 function dashLogout() {
-    localStorage.removeItem('infinet_user');
-    localStorage.removeItem('infinet_token');
+    session.clear();
     window.location.href = 'index.html';
 }
 
@@ -697,7 +774,7 @@ async function dashBuyItem(itemKey, name, price, requiredLevel = 0) {
         const username = currentUser.username;
         const headers = {
             'Content-Type': 'application/json',
-            'X-Username': username
+            ...session.headers(username, userToken)
         };
         if (userToken) headers['Authorization'] = `Bearer ${userToken}`;
 
@@ -718,7 +795,7 @@ async function dashBuyItem(itemKey, name, price, requiredLevel = 0) {
                 currentUser.inventory = data.inventory;
             }
 
-            localStorage.setItem('infinet_user', JSON.stringify(currentUser));
+            session.save(currentUser, userToken);
 
             // Refresh UI & sync exact VIP timestamps
             await syncProfileWithServer();
@@ -799,7 +876,7 @@ async function demoTopup(amount) {
         const username = currentUser.username;
         const headers = {
             'Content-Type': 'application/json',
-            'X-Username': username
+            ...session.headers(username, userToken)
         };
         if (userToken) headers['Authorization'] = `Bearer ${userToken}`;
 
@@ -814,7 +891,7 @@ async function demoTopup(amount) {
             const newBal = data.new_money;
             currentUser.money   = newBal;
             currentUser.balance = newBal;
-            localStorage.setItem('infinet_user', JSON.stringify(currentUser));
+            session.save(currentUser, userToken);
 
             updateBankBalance();
             populateSidebar();
@@ -857,7 +934,7 @@ function initDashReportForm() {
 
         try {
             const headers = { 'Content-Type': 'application/json' };
-            if (currentUser?.username) headers['X-Username'] = currentUser.username;
+            if (currentUser?.username) Object.assign(headers, session.headers(currentUser.username, userToken));
             if (userToken) headers['Authorization'] = `Bearer ${userToken}`;
 
             const resp = await fetch(`${API_BASE}/reports/submit`, {
@@ -893,7 +970,7 @@ async function loadMyReports() {
     try {
         const username = (currentUser?.username || '').toLowerCase();
         const headers = {};
-        if (currentUser?.username) headers['X-Username'] = currentUser.username;
+        if (currentUser?.username) Object.assign(headers, session.headers(currentUser.username, userToken));
         if (userToken) headers['Authorization'] = `Bearer ${userToken}`;
 
         const resp = await fetch(`${API_BASE}/reports`, { headers, cache: 'no-store' });
@@ -958,7 +1035,7 @@ async function fetchModReports() {
 
     try {
         const username = currentUser?.username || '';
-        const headers = { 'X-Username': username };
+        const headers = session.headers(username, userToken);
         if (userToken) headers['Authorization'] = `Bearer ${userToken}`;
 
         const resp = await fetch(`${API_BASE}/reports`, { headers, cache: 'no-store' });
@@ -1097,7 +1174,7 @@ async function actionReport(reportId, action) {
         const username = currentUser?.username || '';
         const headers = {
             'Content-Type': 'application/json',
-            'X-Username': username
+            ...session.headers(username, userToken)
         };
         if (userToken) headers['Authorization'] = `Bearer ${userToken}`;
 

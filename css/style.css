@@ -1,4 +1,3 @@
-@import url('https://fonts.googleapis.com/css2?family=Unbounded:wght@400;500;600;700;800&display=swap');
 /* InfiNet — minimal winter theme */
 :root{--bg:#fafafa;--fg:#111;--mut:#777;--line:#e5e5e5;--card:#fff;--hover:#f2f2f2;--ban:#b42318;--mute:#b54708;--ok:#12b76a;--ice:#0ea5e9;--r:10px;
 --bg-primary:var(--bg);--bg-secondary:var(--card);--bg-card:var(--card);--bg-card-hover:var(--hover);--bg-glass:var(--bg);

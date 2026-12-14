@@ -4,10 +4,10 @@
    ============================================ */
 
 document.addEventListener('DOMContentLoaded', () => {
-    initParticles();
+    initDirectory();
     initNavbar();
     initCosmeticsShowcase();
-    initScrollAnimations();
+
     fetchServerStatus();
     fetchTeam();
 
@@ -15,37 +15,6 @@ document.addEventListener('DOMContentLoaded', () => {
     setInterval(fetchServerStatus, 10000);
     setInterval(fetchTeam, 10000);
 });
-
-/* --- Floating Cyber Particles --- */
-function initParticles() {
-    const container = document.getElementById('particles');
-    if (!container) return;
-
-    // Glowing vibrant cyan & electric blue palette
-    const colors = ['#38bdf8', '#0ea5e9', '#00f0ff', '#60a5fa', '#3b82f6'];
-    const count = 45;
-
-    for (let i = 0; i < count; i++) {
-        const particle = document.createElement('div');
-        particle.className = 'particle';
-
-        const x = Math.random() * 100;
-        const size = Math.random() * 3.5 + 1.2;
-        const duration = Math.random() * 12 + 8;
-        const delay = Math.random() * 10;
-        const color = colors[Math.floor(Math.random() * colors.length)];
-
-        particle.style.left = x + '%';
-        particle.style.width = size + 'px';
-        particle.style.height = size + 'px';
-        particle.style.background = color;
-        particle.style.boxShadow = `0 0 ${size * 4}px ${color}, 0 0 ${size * 8}px ${color}`;
-        particle.style.animationDuration = duration + 's';
-        particle.style.animationDelay = delay + 's';
-
-        container.appendChild(particle);
-    }
-}
 
 /* --- Navbar Dynamics --- */
 function initNavbar() {
@@ -85,38 +54,17 @@ function initNavbar() {
     if (toggle && links) {
         toggle.addEventListener('click', () => {
             toggle.classList.toggle('active');
-            links.classList.toggle('open');
+            toggle.setAttribute('aria-expanded', links.classList.toggle('open'));
         });
 
         navItems.forEach(item => {
             item.addEventListener('click', () => {
                 toggle.classList.remove('active');
                 links.classList.remove('open');
+                toggle.setAttribute('aria-expanded', 'false');
             });
         });
     }
-}
-
-/* --- Scroll Animations --- */
-function initScrollAnimations() {
-    const elements = document.querySelectorAll(
-        '.server-card, .update-card, .rule-row, .rules-category-title, .team-card, .contact-card'
-    );
-
-    elements.forEach(el => el.classList.add('fade-in'));
-
-    const observer = new IntersectionObserver(
-        (entries) => {
-            entries.forEach(entry => {
-                if (entry.isIntersecting) {
-                    entry.target.classList.add('visible');
-                }
-            });
-        },
-        { threshold: 0.08, rootMargin: '0px 0px -30px 0px' }
-    );
-
-    elements.forEach(el => observer.observe(el));
 }
 
 /* --- Copy IP Address --- */
@@ -136,23 +84,20 @@ function fallbackCopy(ip) {
     document.body.appendChild(ta);
     ta.select();
     try {
-        document.execCommand('copy');
-        showToast();
+        if (document.execCommand('copy')) showToast();
+        else window.prompt('Скопируй адрес сервера', ip);
     } catch (err) {
-        console.error('Could not copy IP:', err);
+        window.prompt('Скопируй адрес сервера', ip);
     }
     document.body.removeChild(ta);
 }
 
 function showToast() {
-    const toast = document.getElementById('copyToast');
-    if (!toast) return;
-
-    toast.classList.add('show');
-    clearTimeout(toast.timer);
-    toast.timer = setTimeout(() => {
-        toast.classList.remove('show');
-    }, 2200);
+    const notice = document.querySelector('#copyNotice');
+    if (!document.querySelector('#picker').open) return showToastMsg('Адрес сервера скопирован');
+    notice.textContent = 'Адрес скопирован';
+    clearTimeout(notice.timer);
+    notice.timer = setTimeout(() => notice.textContent = '', 2000);
 }
 
 /* --- Auto-detect and Fetch InfiNet Servers --- */
@@ -161,7 +106,7 @@ async function fetchServerStatus() {
 
     // 1. Try our high-speed VPS API first
     try {
-        const resp = await fetch(`${API_BASE}/servers`, { cache: 'no-store' });
+        const resp = await fetch(`${API_BASE}/servers`, { cache: 'no-store', signal: AbortSignal.timeout(3000) });
         if (resp.ok) {
             const data = await resp.json();
             if (data.servers && Array.isArray(data.servers) && data.servers.length > 0) {
@@ -181,7 +126,7 @@ async function fetchServerStatus() {
 
         for (const url of endpoints) {
             try {
-                const resp = await fetch(url);
+                const resp = await fetch(url, { signal: AbortSignal.timeout(3000) });
                 if (resp.ok) {
                     const data = await resp.json();
                     const allServers = data.servers || [];
@@ -255,80 +200,152 @@ async function fetchServerStatus() {
         return (a.name || '').localeCompare(b.name || '');
     });
 
-    // 3. Update Server Count & Total Online Players in Hero Stats
-    const countStat = document.getElementById('serverCount');
-    const onlineStat = document.getElementById('onlinePlayerCount');
-    const onlineServers = infinetList.filter(s => s.online);
-    const totalOnlinePlayers = onlineServers.reduce((sum, s) => sum + (s.players || 0), 0);
+    renderServers(infinetList.length ? infinetList : directory, infinetList.length ? 'live' : 'unknown');
+}
 
-    if (countStat) {
-        countStat.textContent = onlineServers.length;
+// The original addresses remain usable if both status providers are unreachable.
+const directory = [
+    {
+        "category": "block",
+        "name": "InfiNet | I | block clb",
+        "map": "Copy Love Box IN",
+        "ip": "82.148.243.178",
+        "port": 25555
+    },
+    {
+        "category": "kog",
+        "name": "InfiNet | I | KoG",
+        "map": "Challenger",
+        "ip": "82.148.243.178",
+        "port": 24543
+    },
+    {
+        "category": "kog",
+        "name": "InfiNet | II | KoG",
+        "map": "YoCkiS5",
+        "ip": "82.148.243.178",
+        "port": 26234
+    },
+    {
+        "category": "kog",
+        "name": "InfiNet | III | KoG",
+        "map": "Bl0od-Dens10",
+        "ip": "82.148.243.178",
+        "port": 29484
+    },
+    {
+        "category": "train",
+        "name": "InfiNet | I | Train Gores/kog",
+        "map": "Тренировка_Gores",
+        "ip": "82.148.243.178",
+        "port": 35452
+    },
+    {
+        "category": "fng",
+        "name": "InfiNet | I | FNG",
+        "map": "FNGIN",
+        "ip": "82.148.243.178",
+        "port": 34265
+    },
+    {
+        "category": "fng",
+        "name": "InfiNet | II | FNG",
+        "map": "FNGIN",
+        "ip": "82.148.243.178",
+        "port": 55555
     }
-    if (onlineStat) {
-        onlineStat.textContent = totalOnlinePlayers;
+];
+let mode = 'all';
+function filterServers() {
+    const term = document.querySelector('#query').value.trim().toLowerCase();
+    let count = 0;
+    for (const row of document.querySelectorAll('.server-card')) {
+        row.hidden = (mode !== 'all' && row.dataset.category !== mode)
+            || !row.dataset.search.includes(term);
+        if (!row.hidden) count++;
     }
+    document.querySelector('#serverCount').textContent = count;
+    document.querySelector('#noMatches').hidden = count !== 0;
+}
 
-    const reportSelect = document.getElementById('reportServer');
-    if (reportSelect && infinetList.length > 0) {
-        reportSelect.innerHTML = infinetList.map(s => 
-            `<option value="${escapeHtml(s.name)} (${s.port})">${escapeHtml(s.name)}</option>`
-        ).join('');
-    }
+function initDirectory() {
+    document.querySelector('#query').addEventListener('input', filterServers);
+    const modes = document.querySelector('#modes');
+    const picker = document.querySelector('#picker');
+    document.querySelectorAll('[data-pick]').forEach(row => {
+        row.addEventListener('click', () => {
+            document.querySelector('#query').value = '';
+            modes.querySelector('[data-mode="' + row.dataset.pick + '"]').click();
+            picker.showModal();
+            picker.scrollTop = 0;
+        });
+    });
+    picker.addEventListener('keydown', event => {
+        if (event.key === 'Escape') {
+            event.preventDefault();
+            picker.close();
+        }
+    });
+    picker.addEventListener('click', event => {
+        if (event.target !== picker) return;
+        const rect = picker.getBoundingClientRect();
+        if (event.clientX < rect.left || event.clientX > rect.right ||
+            event.clientY < rect.top || event.clientY > rect.bottom) picker.close();
+    });
+    modes.addEventListener('click', event => {
+        const button = event.target.closest('button');
+        if (!button) return;
+        mode = button.dataset.mode;
+        for (const tab of modes.children) tab.setAttribute('aria-pressed', tab === button);
+        filterServers();
+    });
+    document.querySelector('.servers-grid').addEventListener('click', event => {
+        const button = event.target.closest('[data-copy]');
+        if (button) copyIP(button.dataset.copy);
+    });
+    renderServers(directory, 'pending');
+}
 
-    // 4. Update Servers Grid
+function renderServers(list, state) {
+    const plural = new Intl.PluralRules('ru');
+    const words = {one:'игрок', few:'игрока', many:'игроков'};
+    for (const row of document.querySelectorAll('.mode-row')) {
+        const online = list.filter(s => s.category === row.dataset.pick && s.online);
+        const count = online.reduce((sum, s) => sum + (Number(s.players) || 0), 0);
+        const status = state === 'pending' ? '…' : state === 'unknown' ? 'Нет данных'
+            : online.length ? count + ' ' + words[plural.select(count)] : 'Оффлайн';
+        row.querySelector('.population').textContent = status;
+    }
+    const network = document.querySelector('#network');
+    network.className = state;
+    const total = list.reduce((sum, s) => sum + (s.online ? Number(s.players) || 0 : 0), 0);
+    const label = state === 'live' ? 'Онлайн: ' + total : state === 'pending' ? 'Проверяем онлайн…' : 'Онлайн неизвестен';
+    if (network.textContent !== label) network.textContent = label;
     const grid = document.querySelector('.servers-grid');
-    if (!grid) return;
-
-    if (infinetList.length === 0) {
-        grid.innerHTML = `
-            <div class="server-empty-state">
-                <i class="fas fa-radar"></i>
-                <h3>Поиск серверов InfiNet...</h3>
-                <p>Серверы в процессе подключения или перезапускаются.</p>
-            </div>
-        `;
-        return;
-    }
-
-    // Render cards dynamically
-    grid.innerHTML = infinetList.map(srv => {
-        const cat = srv.category || 'block';
-        const catUpper = cat === 'kog' ? 'KOG' : (cat === 'fng' ? 'FNG' : (cat === 'train' ? 'TRAIN' : 'BLOCK'));
-        const hasPlayers = srv.players > 0;
-        const playerBadge = hasPlayers && srv.player_list && srv.player_list.length > 0
-            ? `<div class="server-players-preview" title="Игроки онлайн: ${escapeHtml(srv.player_list.join(', '))}">
-                 <i class="fas fa-user-check"></i> ${escapeHtml(srv.player_list.slice(0, 3).join(', '))}${srv.player_list.length > 3 ? ` +${srv.player_list.length - 3}` : ''}
-               </div>`
-            : '';
-
-        return `
-            <div class="server-card ${srv.online ? '' : 'is-offline'}" data-category="${escapeHtml(cat)}">
-                <div class="server-header">
-                    <div class="server-status ${srv.online ? 'online' : 'offline'}" title="${srv.online ? 'Сервер онлайн' : 'Сервер выключен'}"></div>
-                    <span class="server-badge ${escapeHtml(cat)}">${catUpper}</span>
-                </div>
-                <h3 class="server-name">${escapeHtml(srv.name)}</h3>
-                <div class="server-info">
-                    <div class="server-detail">
-                        <i class="fas fa-map"></i>
-                        <span>Карта: <strong>${escapeHtml(srv.map || '—')}</strong></span>
-                    </div>
-                    <div class="server-detail">
-                        <i class="fas fa-users"></i>
-                        <span class="player-count">
-                            ${srv.online 
-                                ? `<strong>${srv.players}</strong> / ${srv.max_players} игроков` 
-                                : '<span class="offline-text"><i class="fas fa-power-off"></i> Оффлайн</span>'}
-                        </span>
-                    </div>
-                    ${playerBadge}
-                </div>
-                <button class="server-ip" onclick="copyIP('${escapeHtml(srv.ip)}:${srv.port}')">
-                    <i class="fas fa-copy"></i> ${escapeHtml(srv.ip)}:${srv.port}
-                </button>
-            </div>
-        `;
+    const focused = grid.contains(document.activeElement) ? document.activeElement : null;
+    const rows = list.map(s => {
+        const address = escapeHtml(s.ip + ':' + s.port);
+        const title = escapeHtml(s.name.replace(/block clb/i, 'Block CLB'));
+        const search = escapeHtml([s.name, s.map, address].join(' ').toLowerCase());
+        const players = state !== 'live' ? '—' : s.online
+            ? '<b>' + Number(s.players) + '</b> / ' + Number(s.max_players) : 'Оффлайн';
+        return `<article class="server-card" data-category="${escapeHtml(s.category || 'block')}" data-search="${search}">
+            <div class="mini" aria-hidden="true"></div>
+            <h3 class="server-name">${title}</h3>
+            <span class="map"><i class="far fa-map"></i> ${escapeHtml(s.map || '—')}</span>
+            <span class="players" title="${escapeHtml((s.player_list || []).join(', '))}"><i class="fas fa-user-group"></i> ${players}</span>
+            <button type="button" class="server-ip" data-copy="${address}" title="Скопировать IP" aria-label="Скопировать ${address}"><span>${address}</span><i class="far fa-copy"></i></button>
+            <a class="join" href="ddnet://${address}" aria-label="Играть на ${title}" title="Открыть в DDNet"><i class="fas fa-play"></i><span>Играть</span></a>
+        </article>`;
     }).join('');
+    if (grid.source === rows) return;
+    grid.source = rows;
+    grid.innerHTML = rows;
+    filterServers();
+    if (focused) {
+        const target = Array.from(grid.querySelectorAll('button,a')).find(el => el.outerHTML === focused.outerHTML);
+        target?.focus({preventScroll:true});
+    }
 }
 
 /* --- Dynamic Team (Synced with ZeroX Staff) --- */
@@ -337,10 +354,10 @@ async function fetchTeam() {
     if (!grid) return;
 
     try {
-        const resp = await fetch(`${API_BASE}/staff`, { cache: 'no-store' });
-        if (!resp.ok) return;
+        const resp = await fetch(`${API_BASE}/staff`, { cache: 'no-store', signal: AbortSignal.timeout(3000) });
+        if (!resp.ok) throw new Error('Staff unavailable');
         const data = await resp.json();
-        if (!data.success || !Array.isArray(data.staff)) return;
+        if (!data.success || !Array.isArray(data.staff)) throw new Error('No staff data');
 
         const staff = data.staff;
         if (staff.length === 0) {
@@ -348,7 +365,7 @@ async function fetchTeam() {
                 <div class="team-empty">
                     <i class="fas fa-user-shield"></i>
                     <p class="team-empty-title">Администрация формируется</p>
-                    <p style="margin:0;font-size:14px;">Назначение персонала производится в панели управления ZeroX («Персонал сайта»).</p>
+                    <p style="margin:0;font-size:14px;">По вопросам модерации напиши в Telegram.</p>
                 </div>
             `;
             return;
@@ -380,338 +397,20 @@ async function fetchTeam() {
             `;
         }).join('');
     } catch (err) {
-        console.log('fetchTeam error:', err);
+        if (grid.querySelector('.server-loading')) grid.textContent = 'Список команды временно недоступен.';
     }
 }
 
-/* ============================================
-   Hero Halftone Interactive Engine (Top Hero)
-   ============================================ */
-
-function initHeroHalftone() {
-    const root = document.getElementById('heroHalftone');
-    const canvas = document.getElementById('heroHalftoneCanvas');
-    if (!root || !canvas) return;
-
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const config = {
-        wordmark: 'I/NET',
-        background: 'transparent',
-        ink: [224, 242, 254],     // #e0f2fe
-        warm: [56, 189, 248],    // #38bdf8
-        dotGap: 6,
-        radius: 100,
-        grain: 0.35,
-        fontFamily: '"Orbitron", "Inter", sans-serif',
-        fontWeight: 900
-    };
-
-    let w = 0, h = 0, dpr = 1;
-    let px = -1e5, py = -1e5;
-    let raf = 0;
-    let visible = true;
-    let awake = true;
-    let ring = { x: 0, y: 0, t: -1 };
-    let dots = new Float32Array(0);
-    let count = 0;
-    let grainTile = null;
-
-    function radiusForCoverage(coverage, gap) {
-        const c = coverage < 0 ? 0 : coverage > 1 ? 1 : coverage;
-        return Math.sqrt(c) * gap * 0.58;
-    }
-
-    function stepDot(x, y, vx, vy, hx, hy, px, py, r) {
-        const dx = x - px;
-        const dy = y - py;
-        const d2 = dx * dx + dy * dy;
-        if (r > 0 && d2 < r * r) {
-            const d = Math.sqrt(d2) + 0.001;
-            const f = (1 - d / r) * 2.8;
-            vx += (dx / d) * f;
-            vy += (dy / d) * f;
-        }
-        vx = (vx + (hx - x) * 0.06) * 0.83;
-        vy = (vy + (hy - y) * 0.06) * 0.83;
-        return [x + vx, y + vy, vx, vy];
-    }
-
-    function warmth(x, y, hx, hy, span) {
-        const d = Math.hypot(x - hx, y - hy);
-        return span > 0 ? Math.min(1, d / span) : 0;
-    }
-
-    function layout() {
-        const rect = root.getBoundingClientRect();
-        w = Math.max(1, Math.round(rect.width));
-        h = Math.max(1, Math.round(rect.height));
-        dpr = Math.min(window.devicePixelRatio || 1, 2);
-        canvas.width = Math.round(w * dpr);
-        canvas.height = Math.round(h * dpr);
-
-        const mask = document.createElement('canvas');
-        mask.width = w;
-        mask.height = h;
-        const m = mask.getContext('2d', { willReadFrequently: true });
-        if (!m) return;
-
-        const testFont = `${config.fontWeight} 100px ${config.fontFamily}`;
-        m.font = testFont;
-        const testLettersW = m.measureText("INET").width;
-        const testSlashW = m.measureText("/").width * 1.38;
-        const testTotalW = testLettersW + testSlashW;
-
-        // Ensure both width and height have plenty of breathing room (prevent vertical clipping)
-        const fitByWidth = testTotalW > 0 ? ((w * 0.88) / testTotalW) * 100 : 70;
-        const fitByHeight = h * 0.54;
-        const fit = Math.min(fitByWidth, fitByHeight);
-
-        const fontLetters = `${config.fontWeight} ${Math.round(fit)}px ${config.fontFamily}`;
-        const fontSlash = `${config.fontWeight} ${Math.round(fit * 1.36)}px ${config.fontFamily}`;
-
-        // Measure exact parts
-        m.font = fontLetters;
-        const wI = m.measureText("I").width;
-        const wNet = m.measureText("NET").width;
-
-        m.font = fontSlash;
-        const wSlash = m.measureText("/").width;
-
-        const spacing = fit * 0.06;
-        const totalW = wI + spacing + wSlash + spacing + wNet;
-        let curX = (w - totalW) / 2;
-        const centerY = h / 2;
-
-        m.fillStyle = '#000';
-        m.textBaseline = 'middle';
-        m.textAlign = 'left';
-
-        // Draw "I"
-        m.font = fontLetters;
-        m.fillText("I", curX, centerY);
-        curX += wI + spacing;
-
-        // Draw BIG slash "/"
-        m.font = fontSlash;
-        m.fillText("/", curX, centerY);
-        curX += wSlash + spacing;
-
-        // Draw "NET"
-        m.font = fontLetters;
-        m.fillText("NET", curX, centerY);
-
-        const img = m.getImageData(0, 0, w, h).data;
-
-        const gap = Math.max(3, config.dotGap);
-        const cols = Math.ceil(w / gap);
-        const rows = Math.ceil(h / gap);
-        const tmp = [];
-
-        for (let gy = 0; gy < rows; gy++) {
-            for (let gx = 0; gx < cols; gx++) {
-                let sum = 0;
-                for (let sy = 0; sy < 3; sy++) {
-                    for (let sx = 0; sx < 3; sx++) {
-                        const x = Math.min(w - 1, Math.floor(gx * gap + ((sx + 0.5) * gap) / 3));
-                        const y = Math.min(h - 1, Math.floor(gy * gap + ((sy + 0.5) * gap) / 3));
-                        sum += img[(y * w + x) * 4 + 3];
-                    }
-                }
-                const cov = sum / (9 * 255);
-                if (cov < 0.05) continue;
-                const hx = gx * gap + gap / 2;
-                const hy = gy * gap + gap / 2;
-                tmp.push(hx, hy, 0, 0, hx, hy, radiusForCoverage(cov, gap));
-            }
-        }
-
-        dots = new Float32Array(tmp);
-        count = tmp.length / 7;
-
-        grainTile = document.createElement('canvas');
-        grainTile.width = 256;
-        grainTile.height = 256;
-        const g = grainTile.getContext('2d');
-        if (g) {
-            const id = g.createImageData(256, 256);
-            for (let i = 0; i < id.data.length; i += 4) {
-                const v = Math.random() * 255;
-                id.data[i] = id.data[i + 1] = id.data[i + 2] = v;
-                id.data[i + 3] = Math.random() < 0.5 ? 0 : 255;
-            }
-            g.putImageData(id, 0, 0);
-        }
-        awake = true;
-    }
-
-    function draw(now) {
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        ctx.clearRect(0, 0, w, h);
-
-        const r = !reduced ? config.radius : 0;
-        const ringAge = ring.t < 0 ? 1e9 : now - ring.t;
-        const ringR = ringAge * 0.95;
-        let moving = false;
-
-        for (let i = 0; i < count; i++) {
-            const j = i * 7;
-            let x = dots[j];
-            let y = dots[j + 1];
-            let vx = dots[j + 2];
-            let vy = dots[j + 3];
-            const hx = dots[j + 4];
-            const hy = dots[j + 5];
-
-            if (!reduced) {
-                if (ringAge < 900) {
-                    const dx = hx - ring.x;
-                    const dy = hy - ring.y;
-                    const d = Math.sqrt(dx * dx + dy * dy) + 0.001;
-                    const band = 1 - Math.min(1, Math.abs(d - ringR) / 28);
-                    if (band > 0) {
-                        const f = band * 3.4 * (1 - ringAge / 900);
-                        vx += (dx / d) * f;
-                        vy += (dy / d) * f;
-                    }
-                }
-
-                const s = stepDot(x, y, vx, vy, hx, hy, px, py, r);
-                x = s[0]; y = s[1]; vx = s[2]; vy = s[3];
-
-                if (Math.abs(vx) + Math.abs(vy) > 0.02 || Math.abs(x - hx) + Math.abs(y - hy) > 0.05) {
-                    moving = true;
-                } else {
-                    x = hx; y = hy; vx = 0; vy = 0;
-                }
-
-                dots[j] = x;
-                dots[j + 1] = y;
-                dots[j + 2] = vx;
-                dots[j + 3] = vy;
-            }
-
-            const k = warmth(x, y, hx, hy, 28);
-            ctx.fillStyle = k > 0.02
-                ? `rgb(${Math.round(config.ink[0] + (config.warm[0] - config.ink[0]) * k)},${Math.round(config.ink[1] + (config.warm[1] - config.ink[1]) * k)},${Math.round(config.ink[2] + (config.warm[2] - config.ink[2]) * k)})`
-                : 'rgb(224, 242, 254)';
-
-            ctx.beginPath();
-            ctx.arc(x, y, dots[j + 6], 0, 6.2832);
-            ctx.fill();
-        }
-
-        if (grainTile && config.grain > 0) {
-            ctx.globalAlpha = config.grain * 0.08;
-            ctx.globalCompositeOperation = 'overlay';
-            const pattern = ctx.createPattern(grainTile, 'repeat');
-            if (pattern) {
-                ctx.fillStyle = pattern;
-                ctx.fillRect(0, 0, w, h);
-            }
-            ctx.globalAlpha = 1;
-            ctx.globalCompositeOperation = 'source-over';
-        }
-
-        awake = moving || ringAge < 900 || px > -1e4;
-    }
-
-    function loop(now) {
-        raf = 0;
-        if (!visible) return;
-        draw(now);
-        if (awake) raf = requestAnimationFrame(loop);
-    }
-
-    function wake() {
-        awake = true;
-        if (!raf && visible) raf = requestAnimationFrame(loop);
-    }
-
-    function toLocal(e) {
-        const b = canvas.getBoundingClientRect();
-        return [e.clientX - b.left, e.clientY - b.top];
-    }
-
-    root.addEventListener('pointermove', (e) => {
-        const p = toLocal(e);
-        px = p[0];
-        py = p[1];
-        wake();
-    });
-
-    root.addEventListener('pointerleave', () => {
-        px = -1e5;
-        py = -1e5;
-        wake();
-    });
-
-    root.addEventListener('pointerdown', (e) => {
-        if (reduced || e.target.closest('a,button')) return;
-        const p = toLocal(e);
-        ring = { x: p[0], y: p[1], t: performance.now() };
-        wake();
-    });
-
-    layout();
-    draw(performance.now());
-    wake();
-
-    const ro = new ResizeObserver(() => {
-        layout();
-        wake();
-    });
-    ro.observe(root);
-
-    const io = new IntersectionObserver((entries) => {
-        visible = entries[0] ? entries[0].isIntersecting : true;
-        if (visible) wake();
-    });
-    io.observe(root);
-
-    if (document.fonts && document.fonts.ready) {
-        document.fonts.ready.then(() => {
-            layout();
-            wake();
-        });
-    }
-}
-
-// Call initHeroHalftone
-document.addEventListener('DOMContentLoaded', initHeroHalftone);
-
-
-/* ============================================
-   InfiNet Auth, Shop, Balance & Reports System
-   ============================================ */
-
-// API Configuration (Auto-switches to secure HTTPS for GitHub Pages)
-const API_BASE = (window.location.protocol === 'https:' || window.location.hostname.includes('github.io'))
-    ? 'https://82.148.243.178.sslip.io/api'
-    : 'https://82.148.243.178.sslip.io/api';
+const API_BASE = 'https://82.148.243.178.sslip.io/api';
 
 // Current session state (synced with localStorage)
-let currentUser = JSON.parse(localStorage.getItem('infinet_user') || 'null');
-let userToken = localStorage.getItem('infinet_token') || null;
+let {user:currentUser, token:userToken} = session.read();
 
 document.addEventListener('DOMContentLoaded', () => {
     initUserSession();
-    initAuthForms();
-    initReportForm();
-    fetchStats();
 
-    const navShopBtn = document.getElementById('navShopBtn');
-    if (navShopBtn) {
-        navShopBtn.addEventListener('click', (e) => {
-            if (!currentUser) {
-                e.preventDefault();
-                openModal('authModal');
-                showToastMsg('Магазин доступен в личном кабинете после входа!');
-            }
-        });
-    }
+    initReportForm();
+
 
     // Live background polling with game server accounts.db (every 3 seconds)
     if (currentUser && currentUser.username) {
@@ -725,11 +424,11 @@ async function syncMainUserProfile() {
     try {
         const username = currentUser.username;
         const resp = await fetch(`${API_BASE}/user/profile?username=${encodeURIComponent(username)}`, {
-            headers: { 'X-Username': username }
+            headers: session.headers(username, userToken)
         });
         if (resp.ok) {
             const data = await resp.json();
-            if (data.success && data.user) {
+            if (data.success && data.user && currentUser?.username === username) {
                 currentUser = {
                     ...currentUser,
                     ...data.user,
@@ -748,24 +447,7 @@ function formatNumber(num) {
     return Number(num).toLocaleString('ru-RU');
 }
 
-async function fetchStats() {
-    try {
-        const resp = await fetch(`${API_BASE}/stats`);
-        if (resp.ok) {
-            const data = await resp.json();
-            const onlineStat = document.getElementById('onlinePlayerCount');
-            if (onlineStat && typeof data.online_players !== 'undefined') {
-                onlineStat.textContent = data.online_players;
-            }
-            const countStat = document.getElementById('serverCount');
-            if (countStat && typeof data.online_servers !== 'undefined') {
-                countStat.textContent = data.online_servers;
-            }
-        }
-    } catch (e) {
-        console.log('Stats offline fallback');
-    }
-}
+
 
 function initUserSession() {
     updateNavUser();
@@ -790,9 +472,7 @@ function updateNavUser() {
         `;
     } else {
         area.innerHTML = `
-            <button class="nav-auth-btn" id="openAuthModalBtn" onclick="openModal('authModal')">
-                <i class="fas fa-right-to-bracket"></i> Войти
-            </button>
+            <a class="nav-auth-btn" href="dashboard.html">Войти</a>
         `;
     }
 }
@@ -821,160 +501,23 @@ function updateReportsVisibility() {
     }
 }
 
-/* --- Modals Control --- */
-
-function showAuthError(msg) {
-    const alertBox = document.getElementById('authAlert');
-    if (alertBox) {
-        alertBox.innerHTML = `<i class="fas fa-exclamation-circle"></i> <span>${escapeHtml(msg)}</span>`;
-        alertBox.style.display = 'flex';
-    }
-    showToastMsg(msg, true);
-}
-
-function openModal(id) {
-    const modal = document.getElementById(id);
-    if (modal) {
-        modal.classList.add('active');
-        const alertBox = document.getElementById('authAlert');
-        if (alertBox) alertBox.style.display = 'none';
-    }
-}
-
-function closeModal(id) {
-    const modal = document.getElementById(id);
-    if (modal) modal.classList.remove('active');
-}
-
-// Close when clicking outside modal card
-document.addEventListener('click', (e) => {
-    if (e.target.classList.contains('modal-overlay')) {
-        e.target.classList.remove('active');
+document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && document.querySelector('#navLinks.open')) {
+        document.querySelector('#navToggle').click();
     }
 });
-
-function switchAuthTab(type) {
-    const alertBox = document.getElementById('authAlert');
-    if (alertBox) alertBox.style.display = 'none';
-    const loginForm = document.getElementById('loginForm');
-    const regForm = document.getElementById('registerForm');
-    const tabLogin = document.getElementById('tabLogin');
-    const tabReg = document.getElementById('tabRegister');
-
-    if (type === 'login') {
-        loginForm.style.display = 'block';
-        regForm.style.display = 'none';
-        tabLogin.classList.add('active');
-        tabReg.classList.remove('active');
-    } else {
-        loginForm.style.display = 'none';
-        regForm.style.display = 'block';
-        tabLogin.classList.remove('active');
-        tabReg.classList.add('active');
-    }
-}
-
-/* --- Auth Handlers --- */
-function initAuthForms() {
-    const loginForm = document.getElementById('loginForm');
-    const regForm = document.getElementById('registerForm');
-
-    if (loginForm) {
-        loginForm.addEventListener('submit', async (e) => {
-            e.preventDefault();
-            const username = document.getElementById('loginUsername').value.trim();
-            const password = document.getElementById('loginPassword').value;
-
-            try {
-                // Remote InfiNet API
-                const resp = await fetch(`${API_BASE}/auth/login`, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ username, password })
-                });
-                const data = await resp.json();
-                if (resp.ok && data.success) {
-                    saveSession({ ...data.user, inventory: data.inventory || [] }, data.token);
-                    closeModal('authModal');
-                    showToastMsg(`С возвращением, ${data.user.username}!`);
-                    setTimeout(() => { window.location.href = 'dashboard.html'; }, 600);
-                    return;
-                } else if (data.error) {
-                    showAuthError(data.error);
-                    return;
-                } else {
-                    showAuthError('Неверный логин или пароль.');
-                    return;
-                }
-            } catch (err) {
-                console.error('Login error:', err);
-                showAuthError('Ошибка подключения к серверу авторизации.');
-                return;
-            }
-        });
-    }
-
-    if (regForm) {
-        regForm.addEventListener('submit', async (e) => {
-            e.preventDefault();
-            const username = document.getElementById('regUsername').value.trim();
-            const password = document.getElementById('regPassword').value;
-
-            try {
-                const resp = await fetch(`${API_BASE}/auth/register`, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ username, password })
-                });
-                const data = await resp.json();
-                if (resp.ok && data.success) {
-                    saveSession({ ...data.user, inventory: data.inventory || [] }, data.token);
-                    closeModal('authModal');
-                    showToastMsg(`Аккаунт ${username} успешно создан!`);
-                    setTimeout(() => { window.location.href = 'dashboard.html'; }, 600);
-                    return;
-                } else if (data.error) {
-                    showAuthError(data.error);
-                    return;
-                } else {
-                    showAuthError('Ошибка регистрации. Попробуйте другой логин.');
-                    return;
-                }
-            } catch (err) {
-                console.error('Registration error:', err);
-                showAuthError('Ошибка подключения к серверу регистрации.');
-                return;
-            }
-        });
-    }
-}
-
-function saveSession(user, token) {
-    currentUser = user;
-    userToken = token;
-    localStorage.setItem('infinet_user', JSON.stringify(user));
-    if (token) localStorage.setItem('infinet_token', token);
-    updateNavUser();
-    updateReportsVisibility();
-}
 
 function logoutUser() {
     currentUser = null;
     userToken = null;
-    localStorage.removeItem('infinet_user');
-    localStorage.removeItem('infinet_token');
+    session.clear();
     updateNavUser();
     updateReportsVisibility();
     showToastMsg('Вы вышли из профиля.');
 }
 
 function openShopFromCatalog() {
-    if (currentUser) {
-        window.location.href = 'dashboard.html#shop';
-    } else {
-        openModal('authModal');
-        showToastMsg('Войдите в аккаунт, чтобы открыть магазин в личном кабинете!');
-    }
+    location.href = 'dashboard.html#shop';
 }
 
 function pluralItems(n) {
@@ -1134,7 +677,7 @@ function initShopTabs() {
 
 async function buyShopItem(itemKey, title, price) {
     if (!currentUser) {
-        openModal('authModal');
+        location.href = 'dashboard.html#shop';
         showToastMsg('Войдите в аккаунт — покупки в личном кабинете!');
         return;
     }
@@ -1158,7 +701,7 @@ function initReportForm() {
         e.preventDefault();
 
         if (!currentUser) {
-            openModal('authModal');
+            location.href = 'dashboard.html#reports';
             showToastMsg('Отправка жалобы доступна только авторизованным игрокам!');
             return;
         }
